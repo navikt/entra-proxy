@@ -22,6 +22,6 @@ jobs:
       contents: read
       security-events: write  # kreves av den gjenbrukbare workflowen
       actions: read           # zizmor leser workflow-metadata via GH API
-    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-zizmor.yml@e1729d20f16f52eb943a4bacdb44cf3f25a2cfa2 # 0.0.117
+    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-zizmor.yml@99e8e9ef4027841221c3d08f530fdaf4005d89f9 # 0.0.120
     with:
       advanced-security: false

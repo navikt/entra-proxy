@@ -171,6 +171,9 @@
             <circle cx="84" cy="-24" r="17" fill="#ec4545" opacity=".15"/>
             <circle cx="84" cy="-24" r="11" fill="#dc3434"/>
             <ellipse cx="81" cy="-28" rx="4" ry="3" fill="#ffb5a3"/>
+            <path d="M27-54Q29-91 49-91 76-94 88-65L76-64Q66-80 60-70L62-54Z" fill="#dc3434"/>
+            <rect x="23" y="-59" width="43" height="13" rx="6" fill="#fff3df"/>
+            <circle cx="87" cy="-64" r="8" fill="#fff3df"/>
         </g>
         <g id="hippo">
             <g fill="#8a7a93">

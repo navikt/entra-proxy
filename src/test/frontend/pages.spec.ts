@@ -46,6 +46,33 @@ test('start page navigation uses links', async ({app}) => {
         .toEqual(['/html/ansatt.html', '/html/grupper.html', '/html/gruppematrise.html']);
 });
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`snowfall covers the background with ${reducedMotion} motion preference`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion});
+        await app.open('index');
+        const layers = await app.page.evaluate(() => ['::before', '::after'].map(pseudo => {
+            const style = getComputedStyle(document.body, pseudo);
+            return {
+                position: style.position,
+                inset: style.inset,
+                pointerEvents: style.pointerEvents,
+                animationName: style.animationName,
+                animationDuration: style.animationDuration
+            };
+        }));
+        expect(layers).toEqual(['24s', '16s'].map(animationDuration => ({
+            position: 'fixed',
+            inset: '0px',
+            pointerEvents: 'none',
+            animationName: reducedMotion === 'reduce' ? 'none' : 'snowfall',
+            animationDuration: reducedMotion === 'reduce' ? '0s' : animationDuration
+        })));
+        const gorilla = app.page.locator('img[src="/images/gorilla.svg"]').first();
+        await expect(gorilla).toBeAttached();
+        await expect.poll(() => gorilla.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    });
+}
+
 test('cache button reports success', async ({app}) => {
     await app.open('index', [json(cacheUrl, 17)]);
     const {page, calls} = app;
@@ -111,7 +138,7 @@ for (const [name, response, message] of [
 
 test('group explorer loads unit suggestions from a static file', async ({app}) => {
     await app.open('grupper');
-    const option = app.page.locator('#enheter option').first();
+    const option = app.page.locator('#enheter option[value="vy600u"]');
     await expect(option).toHaveAttribute('value', 'vy600u');
     await expect(option).toHaveAttribute('label', 'Kontroll \u00d8st');
     await expect(app.page.locator('#tilgangsenhetId')).toHaveAttribute('list', 'enheter');

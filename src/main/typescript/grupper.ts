@@ -1,4 +1,6 @@
+import {z} from 'zod';
 import {feilmelding, hentElement, trygg} from './dom.js';
+import {hentResponse, lesValidert} from './http.js';
 import {
     beregnOppsummering,
     type Gruppe,
@@ -358,7 +360,24 @@ function klargjorSok(panel: HTMLElement): void {
     }
 }
 
+async function hentGruppenavn(): Promise<void> {
+    const datalist = hentElement('#gruppenavn', HTMLDataListElement);
+    const status = hentElement('#gruppenavn-status', HTMLParagraphElement);
+    try {
+        const response = await hentResponse('/gruppenavn.json', 'Kunne ikke hente gruppenavnforslag');
+        const navn = await lesValidert(response, z.array(z.string()), 'Uventet respons: forventet en liste med gruppenavn.');
+        datalist.replaceChildren(...navn.map(verdi => {
+            const option = document.createElement('option');
+            option.value = verdi;
+            return option;
+        }));
+    } catch (error) {
+        settStatus(status, `Henting av gruppenavnforslag feilet: ${feilmelding(error)}`, true);
+    }
+}
+
 klargjorSok(forstePanel);
+void hentGruppenavn();
 
 const tilgangsenhetIdFraUrl = new URLSearchParams(window.location.search).get('tilgangsenhetId');
 if (tilgangsenhetIdFraUrl) {

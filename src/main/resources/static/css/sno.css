@@ -1,0 +1,42 @@
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    animation: snowfall 24s linear infinite;
+}
+body::before {
+    background-image:
+        radial-gradient(circle at 18px 24px, #e1edf0 1.5px, transparent 2px),
+        radial-gradient(circle at 112px 12px, #e1edf0 1px, transparent 1.5px),
+        radial-gradient(circle at 68px 78px, #e1edf0 1.5px, transparent 2px),
+        radial-gradient(circle at 154px 108px, #e1edf0 1px, transparent 1.5px),
+        radial-gradient(circle at 32px 157px, #e1edf0 1px, transparent 1.5px),
+        radial-gradient(circle at 118px 184px, #e1edf0 1.5px, transparent 2px);
+    background-size: 180px 200px;
+    opacity: .45;
+}
+body::after {
+    background-image:
+        radial-gradient(circle at 36px 42px, #fff3df 2.5px, transparent 3px),
+        radial-gradient(circle at 184px 94px, #fff3df 3px, transparent 3.5px),
+        radial-gradient(circle at 94px 159px, #fff3df 2px, transparent 2.5px),
+        radial-gradient(circle at 218px 229px, #fff3df 2.5px, transparent 3px),
+        radial-gradient(circle at 54px 278px, #fff3df 3px, transparent 3.5px);
+    background-size: 240px 300px;
+    opacity: .8;
+    animation-duration: 16s;
+    animation-delay: -8s;
+}
+@keyframes snowfall {
+    from { background-position: 0 0; }
+    to { background-position: 0 600px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none;
+    }
+}

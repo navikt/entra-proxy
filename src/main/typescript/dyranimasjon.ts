@@ -116,9 +116,14 @@ export function fellKokosnotter(kokosnotter: SVGUseElement[]) {
 export function baesj(kuler: SVGUseElement, hale: SVGUseElement) {
     if (redusertBevegelse() || kuler.getAnimations().length > 0) return;
     const varighet = 2200;
-    hale.animate([0, -30, 25, -30, 25, -30, 0].map((grader, i, alle) => ({
+    hale.animate([
+        {grader: 0, offset: 0},
+        {grader: 40, offset: .1},
+        {grader: 40, offset: .85},
+        {grader: 0, offset: 1}
+    ].map(({grader, offset}) => ({
         transform: `translate(-49px, 14px) rotate(${grader}deg) translate(49px, -14px)`,
-        offset: i / (alle.length - 1),
+        offset,
         easing: 'ease-in-out'
     })), {duration: varighet});
     kuler.animate([

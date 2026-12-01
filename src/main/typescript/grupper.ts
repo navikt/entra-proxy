@@ -376,8 +376,33 @@ async function hentGruppenavn(): Promise<void> {
     }
 }
 
+async function hentEnheter(): Promise<void> {
+    const datalist = hentElement('#enheter', HTMLDataListElement);
+    const status = hentElement('#enheter-status', HTMLParagraphElement);
+    try {
+        const response = await hentResponse('/enheter.json', 'Kunne ikke hente enhetsforslag');
+        const skjema = z.object({
+            data: z.object({
+                orgEnheter: z.array(z.object({
+                    orgEnhet: z.object({id: z.string(), navn: z.string()})
+                }))
+            })
+        });
+        const enheter = await lesValidert(response, skjema, 'Uventet respons: forventet en liste med orgEnheter.');
+        datalist.replaceChildren(...enheter.data.orgEnheter.map(({orgEnhet}) => {
+            const option = document.createElement('option');
+            option.value = orgEnhet.id;
+            option.label = orgEnhet.navn;
+            return option;
+        }));
+    } catch (error) {
+        settStatus(status, `Henting av enhetsforslag feilet: ${feilmelding(error)}`, true);
+    }
+}
+
 klargjorSok(forstePanel);
 void hentGruppenavn();
+void hentEnheter();
 
 const tilgangsenhetIdFraUrl = new URLSearchParams(window.location.search).get('tilgangsenhetId');
 if (tilgangsenhetIdFraUrl) {

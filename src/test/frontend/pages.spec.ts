@@ -109,6 +109,41 @@ for (const [name, response, message] of [
     });
 }
 
+test('group explorer loads unit suggestions from a static file', async ({app}) => {
+    await app.open('grupper');
+    const option = app.page.locator('#enheter option').first();
+    await expect(option).toHaveAttribute('value', 'vy600u');
+    await expect(option).toHaveAttribute('label', 'Kontroll \u00d8st');
+    await expect(app.page.locator('#tilgangsenhetId')).toHaveAttribute('list', 'enheter');
+    await expect(app.page.locator('#enheter-status')).toBeEmpty();
+});
+
+test('unit search allows typing names longer than six characters but requires an ID for submission', async ({app}) => {
+    await app.open('grupper');
+    const input = app.page.locator('#tilgangsenhetId');
+    await input.pressSequentially('Kontroll');
+    await expect(input).toHaveValue('Kontroll');
+    expect(await input.evaluate((element: HTMLInputElement) => element.validity.patternMismatch)).toBe(true);
+    for (const id of ['vy600u', '1234']) {
+        await input.fill(id);
+        expect(await input.evaluate((element: HTMLInputElement) => element.validity.valid)).toBe(true);
+    }
+});
+
+for (const [name, response, message] of [
+    ['HTTP error', {status: 500, body: ''}, 'Kunne ikke hente enhetsforslag (HTTP 500).'],
+    ['invalid data', {json: {}}, 'Uventet respons: forventet en liste med orgEnheter.']
+] as const) {
+    test(`unit suggestions report ${name} without disabling search`, async ({app}) => {
+        await app.page.route('**/enheter.json', route => route.fulfill(response));
+        await app.open('grupper');
+        await expect(app.page.locator('#enheter-status')).toHaveText(`Henting av enhetsforslag feilet: ${message}`);
+        await expect(app.page.locator('#enheter-status')).toHaveClass(/error/);
+        await expect(app.page.locator('#enheter option')).toHaveCount(0);
+        await expect(app.page.locator('#nom-form button[type="submit"]')).toBeEnabled();
+    });
+}
+
 test('group explorer compares base members with leave status by default', async ({app}) => {
     await app.open('grupper', [
         json(basisUrl, ansatte),

@@ -23,7 +23,7 @@
     <form id="nom-form" class="nom-form">
         <div class="aksel-form-field sok-felt">
             <label class="aksel-label" for="tilgangsenhetId">Nom tilgangsenhet / enhet</label>
-            <input class="aksel-text-field__input" id="tilgangsenhetId" name="tilgangsenhetId" type="text" autocomplete="on" pattern="[0-9]{4}|[a-z]{2}[0-9]{3}[a-z]" minlength="4" maxlength="6" required placeholder="4 siffer (tilgangsenhet) eller 6 tegn (enhet)">
+            <input class="aksel-text-field__input" id="tilgangsenhetId" name="tilgangsenhetId" type="text" autocomplete="on" list="enheter" pattern="[0-9]{4}|[a-z]{2}[0-9]{3}[a-z]" minlength="4" required placeholder="4 siffer (tilgangsenhet) eller 6 tegn (enhet)">
         </div>
         <div class="sok-knapper">
             <button class="aksel-button" data-variant="primary" data-color="brand-blue" type="submit">Hent medlemmer</button>
@@ -50,6 +50,7 @@
     <h2 class="aksel-heading aksel-heading--medium" id="sammenligningsoverskrift" hidden>Sammenligningsgrupper</h2>
     </div>
     <p class="aksel-body-short status" id="gruppenavn-status" role="status" aria-live="polite"></p>
+    <p class="aksel-body-short status" id="enheter-status" role="status" aria-live="polite"></p>
     <section id="felles-resultat" aria-labelledby="felles-overskrift" hidden>
         <h2 class="aksel-heading aksel-heading--medium" id="felles-overskrift">Oppsummering</h2>
         <p class="aksel-body-short status" id="felles-status" role="status" aria-live="polite"></p>
@@ -73,6 +74,7 @@
     </section>
 </main>
 <datalist id="gruppenavn"></datalist>
+<datalist id="enheter"></datalist>
 <template id="sammenligningspanel-mal">
     <section class="sok-panel" aria-label="Gruppesøk">
         <div class="hovedsok">

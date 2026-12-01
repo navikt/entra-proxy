@@ -23,7 +23,7 @@
     <form id="nom-form" class="nom-form">
         <div class="aksel-form-field sok-felt">
             <label class="aksel-label" for="tilgangsenhetId">Nom tilgangsenhet / enhet</label>
-            <input class="aksel-text-field__input" id="tilgangsenhetId" name="tilgangsenhetId" type="text" pattern="[0-9]{4}|[a-z]{2}[0-9]{3}[a-z]" minlength="4" maxlength="6" required placeholder="4 siffer (tilgangsenhet) eller 6 tegn (enhet)">
+            <input class="aksel-text-field__input" id="tilgangsenhetId" name="tilgangsenhetId" type="text" autocomplete="on" pattern="[0-9]{4}|[a-z]{2}[0-9]{3}[a-z]" minlength="4" maxlength="6" required placeholder="4 siffer (tilgangsenhet) eller 6 tegn (enhet)">
         </div>
         <div class="sok-knapper">
             <button class="aksel-button" data-variant="primary" data-color="brand-blue" type="submit">Hent medlemmer</button>
@@ -34,7 +34,7 @@
     <form id="gruppe-form">
         <div class="aksel-form-field sok-felt">
             <label class="aksel-label" for="gruppeNavn">Entra gruppenavn</label>
-            <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" required placeholder="Gruppenavn">
+            <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" autocomplete="on" required placeholder="Gruppenavn">
         </div>
         <div class="sok-knapper">
             <button class="aksel-button" data-variant="primary" data-color="brand-blue" id="vis-medlemmer" type="submit">Hent medlemmer</button>
@@ -77,7 +77,7 @@
             <form id="gruppe-form">
                 <div class="aksel-form-field sok-felt">
                     <label class="aksel-label" for="gruppeNavn">Entra gruppenavn</label>
-                    <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" required placeholder="Gruppenavn">
+                    <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" autocomplete="on" required placeholder="Gruppenavn">
                 </div>
                 <div class="sok-knapper">
                     <button class="aksel-button" data-variant="primary" data-color="brand-blue" id="vis-medlemmer" type="submit">Hent medlemmer</button>

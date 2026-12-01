@@ -151,8 +151,8 @@
         <circle id="palm-coconut-1" cx="-7" cy="-112" r="5" fill="#a8702c"/>
         <circle id="palm-coconut-2" cx="9" cy="-110" r="5" fill="#a8702c"/>
         <circle id="palm-coconut-3" cx="0" cy="-104" r="5" fill="#a8702c"/>
+        <path id="rudolf-tail" d="M-49 14Q-76 0-68-10" stroke="#a8754d" stroke-width="8" stroke-linecap="round"/>
         <g id="rudolf">
-            <path d="M-49 14Q-76 0-68-10" stroke="#a8754d" stroke-width="8" stroke-linecap="round"/>
             <path d="m-43 32-6 53h13l9-50m36 0 7 50h13l-2-55" fill="#795034"/>
             <ellipse cx="-8" cy="18" rx="49" ry="28" fill="#a8754d"/>
             <ellipse cx="-10" cy="28" rx="32" ry="15" fill="#d9b990"/>
@@ -175,7 +175,7 @@
             <rect x="23" y="-59" width="43" height="13" rx="6" fill="#fff3df"/>
             <circle cx="87" cy="-64" r="8" fill="#fff3df"/>
         </g>
-        <g id="rudolf-droppings" fill="#5b3924" stroke="#352e28" stroke-width="1">
+        <g id="rudolf-droppings" transform="translate(-58 22) scale(2.5) translate(58 -22)" fill="#5b3924" stroke="#352e28" stroke-width="1">
             <ellipse cx="-55" cy="27" rx="4" ry="3"/>
             <ellipse cx="-61" cy="23" rx="3.5" ry="3"/>
             <ellipse cx="-58" cy="17" rx="3" ry="2.5"/>

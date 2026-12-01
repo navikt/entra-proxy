@@ -20,7 +20,7 @@ let kamler: { posisjon: Posisjon; hode: SVGUseElement; spytt: SVGCircleElement }
 let krokodiller: { posisjon: Posisjon; kjeve: SVGUseElement }[] = [];
 let sebraer: { posisjon: Posisjon; hode: SVGUseElement }[] = [];
 let palmer: { posisjon: Posisjon; kokosnotter: SVGUseElement[] }[] = [];
-let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement }[] = [];
+let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement }[] = [];
 
 // Løven står i 131,87 i flisen, rotert -8 grader og skalert 0,78; halen sitter fast i kroppen i 55,40 (lokale koordinater)
 const LOVE_ROT = {x: 131, y: 87};
@@ -196,12 +196,14 @@ function plasserDyr() {
         const venstre = posisjon.x - RUDOLF_BOKS.x + RUDOLF_ROT.x - 100;
         const topp = posisjon.y - RUDOLF_BOKS.y + RUDOLF_ROT.y - 120;
         svg.style.cssText = `position:absolute;left:${venstre}px;top:${topp}px;overflow:visible;transform:rotate(5deg) scale(.72);transform-origin:100px 120px`;
+        const hale = svgElement('use');
+        hale.setAttribute('href', '/images/wildlife.svg#rudolf-tail');
         const kuler = svgElement('use');
         kuler.setAttribute('href', '/images/wildlife.svg#rudolf-droppings');
         kuler.style.opacity = '0';
-        svg.append(kuler);
+        svg.append(hale, kuler);
         lag.append(svg);
-        return {posisjon, kuler};
+        return {posisjon, kuler, hale};
     });
     palmer = palmePosisjoner(bredde, hoyde).map(posisjon => {
         const svg = svgElement('svg');
@@ -314,7 +316,7 @@ document.addEventListener('mousemove', hendelse => {
     sisteSebra = sebraTreff;
 
     const rudolfTreff = !dekket ? rudolf : undefined;
-    if (rudolfTreff && rudolfTreff !== sisteRudolf) baesj(rudolfTreff.kuler);
+    if (rudolfTreff && rudolfTreff !== sisteRudolf) baesj(rudolfTreff.kuler, rudolfTreff.hale);
     sisteRudolf = rudolfTreff;
 
     const palmeTreff = !dekket ? palme : undefined;

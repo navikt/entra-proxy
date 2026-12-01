@@ -113,8 +113,14 @@ export function fellKokosnotter(kokosnotter: SVGUseElement[]) {
     });
 }
 
-export function baesj(kuler: SVGUseElement) {
+export function baesj(kuler: SVGUseElement, hale: SVGUseElement) {
     if (redusertBevegelse() || kuler.getAnimations().length > 0) return;
+    const varighet = 2200;
+    hale.animate([0, -30, 25, -30, 25, -30, 0].map((grader, i, alle) => ({
+        transform: `translate(-49px, 14px) rotate(${grader}deg) translate(49px, -14px)`,
+        offset: i / (alle.length - 1),
+        easing: 'ease-in-out'
+    })), {duration: varighet});
     kuler.animate([
         {transform: 'translate(0, 0)', opacity: 0, offset: 0},
         {transform: 'translate(0, 0)', opacity: 1, offset: .1, easing: 'ease-in'},
@@ -123,7 +129,7 @@ export function baesj(kuler: SVGUseElement) {
         {transform: 'translate(-18px, 62px)', opacity: 1, offset: .65},
         {transform: 'translate(-18px, 62px)', opacity: 1, offset: .85},
         {transform: 'translate(-18px, 62px)', opacity: 0, offset: 1}
-    ], {duration: 2200});
+    ], {duration: varighet});
 }
 
 export function spisBanan(banan: SVGUseElement) {

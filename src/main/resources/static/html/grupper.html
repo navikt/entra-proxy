@@ -34,7 +34,7 @@
     <form id="gruppe-form">
         <div class="aksel-form-field sok-felt">
             <label class="aksel-label" for="gruppeNavn">Entra gruppenavn</label>
-            <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" autocomplete="on" required placeholder="Gruppenavn">
+            <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" autocomplete="on" list="gruppenavn" required placeholder="Gruppenavn">
         </div>
         <div class="sok-knapper">
             <button class="aksel-button" data-variant="primary" data-color="brand-blue" id="vis-medlemmer" type="submit">Hent medlemmer</button>
@@ -71,13 +71,17 @@
         </div>
     </section>
 </main>
+<datalist id="gruppenavn">
+    <option value="Example-group-one">
+    <option value="Example-group-two">
+</datalist>
 <template id="sammenligningspanel-mal">
     <section class="sok-panel" aria-label="Gruppesøk">
         <div class="hovedsok">
             <form id="gruppe-form">
                 <div class="aksel-form-field sok-felt">
                     <label class="aksel-label" for="gruppeNavn">Entra gruppenavn</label>
-                    <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" autocomplete="on" required placeholder="Gruppenavn">
+                    <input class="aksel-text-field__input" id="gruppeNavn" name="gruppeNavn" type="text" autocomplete="on" list="gruppenavn" required placeholder="Gruppenavn">
                 </div>
                 <div class="sok-knapper">
                     <button class="aksel-button" data-variant="primary" data-color="brand-blue" id="vis-medlemmer" type="submit">Hent medlemmer</button>

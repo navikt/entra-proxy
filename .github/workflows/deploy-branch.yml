@@ -18,7 +18,7 @@ jobs:
       checks: write    # publisere test-resultater til Checks API
       contents: read   # checkout kode
       id-token: write  # nais/docker-build-push (OIDC mot GAR)
-    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-gradle-build.yml@99e8e9ef4027841221c3d08f530fdaf4005d89f9 # 0.0.120
+    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-gradle-build.yml@821523f15dc662b85699cdf5b1ebee9e05936a67 # 0.0.123
     with:
       team: sikkerhetstjenesten
       gradle-tasks: detekt test frontendTest jacocoTestReport cyclonedxBom bootJar
@@ -33,7 +33,7 @@ jobs:
     permissions:
       contents: read
       id-token: write  # nais/deploy/actions/deploy (OIDC mot Nais)
-    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-nais-deploy.yml@99e8e9ef4027841221c3d08f530fdaf4005d89f9 # 0.0.120
+    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-nais-deploy.yml@821523f15dc662b85699cdf5b1ebee9e05936a67 # 0.0.123
     with:
       team: sikkerhetstjenesten
       clusters: '["prod-gcp"]'

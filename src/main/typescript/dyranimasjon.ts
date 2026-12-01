@@ -113,6 +113,19 @@ export function fellKokosnotter(kokosnotter: SVGUseElement[]) {
     });
 }
 
+export function baesj(kuler: SVGUseElement) {
+    if (redusertBevegelse() || kuler.getAnimations().length > 0) return;
+    kuler.animate([
+        {transform: 'translate(0, 0)', opacity: 0, offset: 0},
+        {transform: 'translate(0, 0)', opacity: 1, offset: .1, easing: 'ease-in'},
+        {transform: 'translate(-12px, 62px)', opacity: 1, offset: .45, easing: 'ease-out'},
+        {transform: 'translate(-15px, 54px)', opacity: 1, offset: .55, easing: 'ease-in'},
+        {transform: 'translate(-18px, 62px)', opacity: 1, offset: .65},
+        {transform: 'translate(-18px, 62px)', opacity: 1, offset: .85},
+        {transform: 'translate(-18px, 62px)', opacity: 0, offset: 1}
+    ], {duration: 2200});
+}
+
 export function spisBanan(banan: SVGUseElement) {
     if (redusertBevegelse()) return;
     banan.animate([

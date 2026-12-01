@@ -104,6 +104,14 @@ export const sebraPosisjoner = (sidebredde: number, sidehoyde: number) =>
 export const erPaaSebra = (sideX: number, sideY: number, posisjon: Posisjon) =>
     erPaaBoks(sideX, sideY, posisjon, SEBRA_BOKS);
 
+export const RUDOLF_BOKS: Boks = {x: 431, y: 330, bredde: 130, hoyde: 150};
+
+export const rudolfPosisjoner = (sidebredde: number, sidehoyde: number) =>
+    boksPosisjoner(RUDOLF_BOKS, sidebredde, sidehoyde);
+
+export const erPaaRudolf = (sideX: number, sideY: number, posisjon: Posisjon) =>
+    erPaaBoks(sideX, sideY, posisjon, RUDOLF_BOKS);
+
 export const elefantPosisjoner = (sidebredde: number, sidehoyde: number) =>
     boksPosisjoner(ELEFANT_BOKS, sidebredde, sidehoyde);
 

@@ -175,6 +175,11 @@
             <rect x="23" y="-59" width="43" height="13" rx="6" fill="#fff3df"/>
             <circle cx="87" cy="-64" r="8" fill="#fff3df"/>
         </g>
+        <g id="rudolf-droppings" fill="#5b3924" stroke="#352e28" stroke-width="1">
+            <ellipse cx="-55" cy="27" rx="4" ry="3"/>
+            <ellipse cx="-61" cy="23" rx="3.5" ry="3"/>
+            <ellipse cx="-58" cy="17" rx="3" ry="2.5"/>
+        </g>
         <g id="hippo">
             <g fill="#8a7a93">
                 <ellipse cx="-20" cy="18" rx="66" ry="40"/>

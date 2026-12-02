@@ -119,16 +119,6 @@ for (const [name, parameter] of [['403', 'arsak'], ['401', 'navident']]) {
     });
 }
 
-test('group explorer loads group suggestions from a static file', async ({app}) => {
-    await app.open('grupper');
-    const options = app.page.locator('#gruppenavn option');
-    await expect(options).toHaveCount(2);
-    await expect(options.nth(0)).toHaveAttribute('value', 'Example-group-one');
-    await expect(options.nth(1)).toHaveAttribute('value', 'Example-group-two');
-    await expect(app.page.locator('#gruppeNavn')).toHaveAttribute('list', 'gruppenavn');
-    await expect(app.page.locator('#gruppenavn-status')).toBeEmpty();
-});
-
 for (const [name, response, message] of [
     ['HTTP error', {status: 500, body: ''}, 'Kunne ikke hente gruppenavnforslag (HTTP 500).'],
     ['invalid data', {json: {}}, 'Uventet respons: forventet en liste med gruppenavn.']

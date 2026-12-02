@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="720" height="600" viewBox="0 0 720 600" fill="none">
     <defs>
+        <g id="santa-hat">
+            <path d="M-17 0Q-15-37 5-37 32-40 44-11L32-10Q22-26 16-16L18 0Z" fill="#dc3434"/>
+            <rect x="-21" y="-5" width="43" height="13" rx="6" fill="#fff3df"/>
+            <circle cx="43" cy="-10" r="8" fill="#fff3df"/>
+        </g>
         <g id="monkey">
             <path d="M75 76Q111 96 103 58Q98 43 90 55" fill="none" stroke="#925e3e" stroke-width="8" stroke-linecap="round"/>
             <ellipse cx="49" cy="73" rx="26" ry="29" fill="#925e3e"/>
@@ -16,6 +21,7 @@
             <path d="M45 37 49 40 53 37M42 45Q49 50 57 43" fill="none" stroke="#302b24" stroke-width="2.5" stroke-linecap="round"/>
             <path d="M27 60Q13 78 28 82M70 64 77 52 66 44" fill="none" stroke="#925e3e" stroke-width="10" stroke-linecap="round"/>
             <circle cx="66" cy="44" r="6" fill="#dbb58a"/>
+            <use href="#santa-hat" transform="translate(49 6) scale(1.1)"/>
         </g>
         <g id="monkey-banana">
             <path d="M62 36Q77 50 87 30Q88 54 72 55Q61 52 62 36Z" fill="#f3ce45" stroke="#b48b28" stroke-width="1.5"/>
@@ -36,6 +42,7 @@
             <ellipse cx="32" cy="18" rx="21" ry="15" fill="#f4dbab"/>
             <path d="m24 10 8 9 8-9Z" fill="#332c28"/>
             <path d="M17-5v5M48-5v5M32 19v8" stroke="#332c28" stroke-width="4" stroke-linecap="round"/>
+            <use href="#santa-hat" transform="translate(32 -33) scale(1.5)"/>
         </g>
         <g id="lion-tail">
             <path d="M-55 40Q-105 20-90-15" stroke="#d8a34e" stroke-width="10" stroke-linecap="round"/>
@@ -54,6 +61,7 @@
             <path d="M66 28 84 45Q63 45 60 32" fill="#f6e7c9"/>
             <circle cx="60" cy="-8" r="4" fill="#253336"/>
             <path d="M-78 7-94 34" stroke="#9aaeb1" stroke-width="6" stroke-linecap="round"/>
+            <use href="#santa-hat" transform="translate(47 -37) scale(1.3)"/>
         </g>
         <g id="elephant-trunk">
             <path d="M72 8Q102 86 65 81" stroke="#9aaeb1" stroke-width="22" stroke-linecap="round"/>
@@ -80,6 +88,7 @@
                 <path d="m28-25 12 4-2 16-12-5Zm3-31 12 3-1 16-13-4Z"/>
             </g>
             <circle cx="52" cy="-79" r="3" fill="#332c28"/>
+            <use href="#santa-hat" transform="translate(39 -94) scale(.9)"/>
         </g>
         <g id="zebra">
             <path d="m25 0 5-53 23-13 12 44-23 39Z" fill="#f0e9d8"/>
@@ -100,6 +109,7 @@
             <path d="M32-40l25-5M29-23l33-4" stroke="#303938" stroke-width="9"/>
             <ellipse cx="57" cy="-21" rx="10" ry="9" fill="#303938"/>
             <circle cx="49" cy="-51" r="3" fill="#303938"/>
+            <use href="#santa-hat" transform="translate(47 -70) scale(.85)"/>
         </g>
         <g id="camel">
             <path d="M-55 15Q-75 20-70 45" stroke="#c99a5b" stroke-width="5" stroke-linecap="round"/>
@@ -117,6 +127,7 @@
                 <circle cx="52" cy="-62" r="5"/>
             </g>
             <circle cx="72" cy="-55" r="3" fill="#332c28"/>
+            <use href="#santa-hat" transform="translate(65 -62) scale(.8)"/>
         </g>
         <g id="crocodile">
             <g fill="#5f7d4a">
@@ -130,6 +141,7 @@
             <path d="m70 12 3-4 3 4Zm14-1 3-4 3 4Z" fill="#f4ead2"/>
             <circle cx="-30" cy="-6" r="7" fill="#e8d26a"/>
             <circle cx="-30" cy="-6" r="3" fill="#2a2a1e"/>
+            <use href="#santa-hat" transform="translate(-30 -16) scale(.8)"/>
         </g>
         <g id="crocodile-jaw">
             <path d="M60 2 110 0 95 14 58 18Z" fill="#5f7d4a"/>
@@ -171,9 +183,7 @@
             <circle cx="84" cy="-24" r="17" fill="#ec4545" opacity=".15"/>
             <circle cx="84" cy="-24" r="11" fill="#dc3434"/>
             <ellipse cx="81" cy="-28" rx="4" ry="3" fill="#ffb5a3"/>
-            <path d="M27-54Q29-91 49-91 76-94 88-65L76-64Q66-80 60-70L62-54Z" fill="#dc3434"/>
-            <rect x="23" y="-59" width="43" height="13" rx="6" fill="#fff3df"/>
-            <circle cx="87" cy="-64" r="8" fill="#fff3df"/>
+            <use href="#santa-hat" transform="translate(44 -54)"/>
         </g>
         <g id="rudolf-droppings" transform="translate(-58 22) scale(2.5) translate(58 -22)" fill="#5b3924" stroke="#352e28" stroke-width="1">
             <ellipse cx="-55" cy="27" rx="4" ry="3"/>
@@ -198,6 +208,7 @@
             <circle cx="74" cy="-22" r="4" fill="#5c4f66"/>
             <circle cx="34" cy="2" r="4" fill="#2f2835"/>
             <circle cx="70" cy="2" r="4" fill="#2f2835"/>
+            <use href="#santa-hat" transform="translate(52 -24) scale(1.4)"/>
         </g>
         <ellipse id="hippo-mouth" cx="68" cy="40" rx="24" ry="10" fill="#6b2f3f"/>
         <g id="hippo-jaw">

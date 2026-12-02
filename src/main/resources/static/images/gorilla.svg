@@ -23,4 +23,9 @@
     <circle cx="9" cy="-46" r="4" fill="#201f24"/>
     <path d="M-5-33v4M5-33v4" stroke="#3a3942" stroke-width="3" stroke-linecap="round"/>
     <path d="M-9-24Q0-19 9-24" stroke="#3a3942" stroke-width="3" fill="none"/>
+    <g transform="translate(0 -61) scale(1.15 .55)">
+        <path d="M-17 0Q-15-37 5-37 32-40 44-11L32-10Q22-26 16-16L18 0Z" fill="#dc3434"/>
+        <rect x="-21" y="-5" width="43" height="13" rx="6" fill="#fff3df"/>
+        <circle cx="43" cy="-10" r="8" fill="#fff3df"/>
+    </g>
 </svg>

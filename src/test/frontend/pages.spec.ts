@@ -75,6 +75,68 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
 }
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`Gorilla throws a Christmas present while jumping with ${reducedMotion} motion preference`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion});
+        await app.open('404');
+        await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
+        const viewport = app.page.viewportSize();
+        if (!viewport) throw new Error('Missing viewport size');
+        for (const gorilla of await app.page.locator('img[src="/images/gorilla.svg"]').all()) {
+            const box = await gorilla.boundingBox();
+            if (!box || box.x < 0 || box.y < 0
+                || box.x + box.width > viewport.width || box.y + box.height > viewport.height) continue;
+            const gift = gorilla.locator('xpath=following-sibling::*[1]').locator('use');
+            await expect(gift).toHaveCSS('opacity', '0');
+            await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+            for (const element of [gorilla, gift]) {
+                await expect.poll(() => element.evaluate(element => element.getAnimations().length))
+                    .toBe(reducedMotion === 'reduce' ? 0 : 1);
+            }
+            if (reducedMotion === 'no-preference') {
+                await gift.evaluate(element => {
+                    const animation = element.getAnimations()[0];
+                    if (!animation) throw new Error('Missing present animation');
+                    animation.pause();
+                    animation.currentTime = 600;
+                });
+                await expect(gift).toHaveCSS('opacity', '1');
+                expect(await gift.evaluate(element => element.getBoundingClientRect().y)).toBeLessThan(box.y);
+                await gift.evaluate(element => element.getAnimations()[0].finish());
+                await expect(gift).toHaveCSS('opacity', '0');
+                await app.page.mouse.move(0, 0);
+                await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+                await expect.poll(() => gift.evaluate(element => element.getAnimations().length)).toBe(1);
+            } else {
+                await expect(gift).toHaveCSS('opacity', '0');
+            }
+            return;
+        }
+        throw new Error('No visible gorilla');
+    });
+
+    test(`Rudolf's nose glows only while hovered with ${reducedMotion} motion preference`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion});
+        await app.open('404');
+        await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
+        const noses = app.page.locator('use[href="/images/wildlife.svg#rudolf-nose"]');
+        const viewport = app.page.viewportSize();
+        if (!viewport) throw new Error('Missing viewport size');
+        for (const nose of await noses.all()) {
+            const box = await nose.boundingBox();
+            if (box && box.x > 0 && box.y > 0
+                && box.x + box.width < viewport.width && box.y + box.height < viewport.height) {
+                await expect(nose).toHaveCSS('opacity', '0');
+                await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+                await expect(nose).toHaveCSS('opacity', '1');
+                await expect(nose).toHaveCSS('filter', /brightness\(1\.5\).*drop-shadow/);
+                await app.page.mouse.move(0, 0);
+                await expect(nose).toHaveCSS('opacity', '0');
+                return;
+            }
+        }
+        throw new Error('No visible Rudolf nose');
+    });
+
     test(`Christmas tree animations respect ${reducedMotion} motion preference`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');

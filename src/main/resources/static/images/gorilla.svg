@@ -1,4 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="152" height="160" viewBox="-76 -84 152 160" fill="none">
+    <defs>
+        <g id="christmas-present">
+            <rect x="44" y="28" width="32" height="28" rx="3" fill="#dc3434"/>
+            <rect x="41" y="25" width="38" height="8" rx="2" fill="#ed4848"/>
+            <path d="M60 25C42 24 46 10 54 16L60 25C78 24 74 10 66 16Z" fill="#ffd76a"/>
+            <path d="M57 25H63V56H57Z" fill="#ffd76a"/>
+            <path d="M44 39H76V45H44Z" fill="#ffd76a"/>
+        </g>
+    </defs>
     <g fill="#3a3942">
         <path d="M-44-16Q-78 14-60 52" stroke="#3a3942" stroke-width="28" stroke-linecap="round"/>
         <path d="M44-16Q78 14 60 52" stroke="#3a3942" stroke-width="28" stroke-linecap="round"/>

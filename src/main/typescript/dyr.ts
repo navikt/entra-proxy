@@ -1,5 +1,5 @@
 import {nesteRickrollSteg, RICKROLL_KODE, erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
-import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastBanan, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
+import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastBanan, kastJulegave, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
     document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -10,7 +10,7 @@ lag.setAttribute('aria-hidden', 'true');
 lag.style.cssText = 'position:absolute;top:0;left:0;pointer-events:none;overflow:hidden;z-index:-1';
 document.body.append(lag);
 
-let gorillaer: { posisjon: Posisjon; bilde: HTMLImageElement }[] = [];
+let gorillaer: { posisjon: Posisjon; bilde: HTMLImageElement; gave: SVGUseElement }[] = [];
 let elefanter: { posisjon: Posisjon; snabel: SVGUseElement }[] = [];
 let aper: { posisjon: Posisjon; banan: SVGUseElement }[] = [];
 let lover: { posisjon: Posisjon; hale: SVGUseElement }[] = [];
@@ -20,7 +20,7 @@ let kamler: { posisjon: Posisjon; hode: SVGUseElement; spytt: SVGCircleElement }
 let krokodiller: { posisjon: Posisjon; kjeve: SVGUseElement }[] = [];
 let sebraer: { posisjon: Posisjon; hode: SVGUseElement }[] = [];
 let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[]; stjerne: SVGUseElement }[] = [];
-let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement }[] = [];
+let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement; nese: SVGUseElement }[] = [];
 
 // Løven står i 131,87 i flisen, rotert -8 grader og skalert 0,78; halen sitter fast i kroppen i 55,40 (lokale koordinater)
 const LOVE_ROT = {x: 131, y: 87};
@@ -58,8 +58,17 @@ function plasserDyr() {
         bilde.width = GORILLA_BREDDE;
         bilde.height = GORILLA_HOYDE;
         bilde.style.cssText = `position:absolute;left:${posisjon.x}px;top:${posisjon.y}px;transform-origin:50% 100%`;
-        lag.append(bilde);
-        return {posisjon, bilde};
+        const svg = svgElement('svg');
+        svg.setAttribute('viewBox', '-76 -84 152 160');
+        svg.setAttribute('width', `${GORILLA_BREDDE}`);
+        svg.setAttribute('height', `${GORILLA_HOYDE}`);
+        svg.style.cssText = `position:absolute;left:${posisjon.x}px;top:${posisjon.y}px;overflow:visible`;
+        const gave = svgElement('use');
+        gave.setAttribute('href', '/images/gorilla.svg#christmas-present');
+        gave.style.cssText = 'opacity:0;transform-origin:60px 42px';
+        svg.append(gave);
+        lag.append(bilde, svg);
+        return {posisjon, bilde, gave};
     });
     elefanter = elefantPosisjoner(bredde, hoyde).map(posisjon => {
         const svg = svgElement('svg');
@@ -200,9 +209,12 @@ function plasserDyr() {
         const kuler = svgElement('use');
         kuler.setAttribute('href', '/images/wildlife.svg#rudolf-droppings');
         kuler.style.opacity = '0';
-        svg.append(hale, kuler);
+        const nese = svgElement('use');
+        nese.setAttribute('href', '/images/wildlife.svg#rudolf-nose');
+        nese.style.cssText = 'opacity:0;filter:brightness(1.5) drop-shadow(0 0 12px #ff4545)';
+        svg.append(hale, kuler, nese);
         lag.append(svg);
-        return {posisjon, kuler, hale};
+        return {posisjon, kuler, hale, nese};
     });
     juletraer = juletrePosisjoner(bredde, hoyde).map(posisjon => {
         const svg = svgElement('svg');
@@ -267,11 +279,12 @@ document.addEventListener('mousemove', hendelse => {
     const rudolf = reinsdyr.find(({posisjon}) => erPaaRudolf(pageX, pageY, posisjon));
     const dekket = (gorilla || love || elefant || ape || juletre || sjiraff || flodhest || kamel || krokodille || sebra || rudolf) && erDekket(hendelse.target as Element | null);
 
-    const gorillaTreff = !dekket ? gorilla?.bilde : undefined;
-    if (gorillaTreff && gorillaTreff !== sistePaa) {
-        hopp(gorillaTreff);
+    const gorillaTreff = !dekket ? gorilla : undefined;
+    if (gorillaTreff && gorillaTreff.bilde !== sistePaa) {
+        hopp(gorillaTreff.bilde);
+        kastJulegave(gorillaTreff.gave);
     }
-    sistePaa = gorillaTreff;
+    sistePaa = gorillaTreff?.bilde;
 
     const loveTreff = love && !dekket;
     if (loveTreff && !paaLove) {
@@ -318,7 +331,11 @@ document.addEventListener('mousemove', hendelse => {
     sisteSebra = sebraTreff;
 
     const rudolfTreff = !dekket ? rudolf : undefined;
-    if (rudolfTreff && rudolfTreff !== sisteRudolf) baesj(rudolfTreff.kuler, rudolfTreff.hale);
+    if (sisteRudolf && sisteRudolf !== rudolfTreff) sisteRudolf.nese.style.opacity = '0';
+    if (rudolfTreff && rudolfTreff !== sisteRudolf) {
+        rudolfTreff.nese.style.opacity = '1';
+        baesj(rudolfTreff.kuler, rudolfTreff.hale);
+    }
     sisteRudolf = rudolfTreff;
 
     const juletreTreff = !dekket ? juletre : undefined;

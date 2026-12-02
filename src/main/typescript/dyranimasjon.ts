@@ -181,6 +181,18 @@ export function loftSnabel(snabel: SVGUseElement) {
     ], {duration: 1300, easing: 'ease-in-out'});
 }
 
+export function kastJulegave(gave: SVGUseElement) {
+    if (redusertBevegelse()) return;
+    for (const animasjon of gave.getAnimations()) animasjon.cancel();
+    gave.animate([
+        {transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0, easing: 'ease-out'},
+        {transform: 'translate(-10px, -100px) rotate(-20deg)', opacity: 1, offset: .25},
+        {transform: 'translate(-90px, -210px) rotate(-160deg)', opacity: 1, offset: .5, easing: 'ease-in'},
+        {transform: 'translate(-210px, 0) rotate(-340deg)', opacity: 1, offset: .9},
+        {transform: 'translate(-230px, 35px) rotate(-380deg)', opacity: 0, offset: 1}
+    ], {duration: 1200, easing: 'linear'});
+}
+
 export function hopp(bilde: HTMLElement) {
     if (redusertBevegelse()) return;
     bilde.animate([

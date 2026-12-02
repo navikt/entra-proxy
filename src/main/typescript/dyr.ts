@@ -1,5 +1,5 @@
-import {nesteRickrollSteg, RICKROLL_KODE, erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, palmePosisjoner, erPaaPalme, PALME_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
-import {baesj, bukk, fellKokosnotter, gjesp, hopp, kastBanan, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
+import {nesteRickrollSteg, RICKROLL_KODE, erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
+import {baesj, bukk, fellJulekuler, gjesp, hopp, kastBanan, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
     document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -19,7 +19,7 @@ let flodhester: { posisjon: Posisjon; munn: SVGUseElement; kjeve: SVGUseElement 
 let kamler: { posisjon: Posisjon; hode: SVGUseElement; spytt: SVGCircleElement }[] = [];
 let krokodiller: { posisjon: Posisjon; kjeve: SVGUseElement }[] = [];
 let sebraer: { posisjon: Posisjon; hode: SVGUseElement }[] = [];
-let palmer: { posisjon: Posisjon; kokosnotter: SVGUseElement[] }[] = [];
+let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[] }[] = [];
 let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement }[] = [];
 
 // Løven står i 131,87 i flisen, rotert -8 grader og skalert 0,78; halen sitter fast i kroppen i 55,40 (lokale koordinater)
@@ -40,9 +40,8 @@ const KROKODILLE_ROT = {x: 363, y: 505};
 // Sebraen står i 140,287 i flisen, rotert -10 grader og skalert 0,8; halsen er festet i 20,15 (lokale koordinater)
 const SEBRA_ROT = {x: 140, y: 287};
 
-const KOKOSNOTTER = ['palm-coconut-1', 'palm-coconut-2', 'palm-coconut-3'];
-// Palmens rot i flisen og skalaen, brukt til å plassere kokosnøttene over bakgrunnen
-const PALME_ROT = {x: 608, y: 584, skala: .9};
+const JULEKULER = ['christmas-bauble-1', 'christmas-bauble-2', 'christmas-bauble-3'];
+const JULETRE_ROT = {x: 608, y: 584, skala: .9};
 const RUDOLF_ROT = {x: 489, y: 410};
 
 function plasserDyr() {
@@ -205,22 +204,22 @@ function plasserDyr() {
         lag.append(svg);
         return {posisjon, kuler, hale};
     });
-    palmer = palmePosisjoner(bredde, hoyde).map(posisjon => {
+    juletraer = juletrePosisjoner(bredde, hoyde).map(posisjon => {
         const svg = svgElement('svg');
         svg.setAttribute('viewBox', '-100 -220 200 220');
-        svg.setAttribute('width', `${200 * PALME_ROT.skala}`);
-        svg.setAttribute('height', `${220 * PALME_ROT.skala}`);
-        const venstre = posisjon.x - PALME_BOKS.x + PALME_ROT.x - 100 * PALME_ROT.skala;
-        const topp = posisjon.y - PALME_BOKS.y + PALME_ROT.y - 220 * PALME_ROT.skala;
+        svg.setAttribute('width', `${200 * JULETRE_ROT.skala}`);
+        svg.setAttribute('height', `${220 * JULETRE_ROT.skala}`);
+        const venstre = posisjon.x - JULETRE_BOKS.x + JULETRE_ROT.x - 100 * JULETRE_ROT.skala;
+        const topp = posisjon.y - JULETRE_BOKS.y + JULETRE_ROT.y - 220 * JULETRE_ROT.skala;
         svg.style.cssText = `position:absolute;left:${venstre}px;top:${topp}px;overflow:visible`;
-        const kokosnotter = KOKOSNOTTER.map(id => {
-            const kokosnott = svgElement('use');
-            kokosnott.setAttribute('href', `/images/wildlife.svg#${id}`);
-            return kokosnott;
+        const julekuler = JULEKULER.map(id => {
+            const julekule = svgElement('use');
+            julekule.setAttribute('href', `/images/wildlife.svg#${id}`);
+            return julekule;
         });
-        svg.append(...kokosnotter);
+        svg.append(...julekuler);
         lag.append(svg);
-        return {posisjon, kokosnotter};
+        return {posisjon, julekuler};
     });
 }
 
@@ -245,7 +244,7 @@ let sisteFlodhest: typeof flodhester[number] | undefined;
 let sisteKamel: typeof kamler[number] | undefined;
 let sisteKrokodille: typeof krokodiller[number] | undefined;
 let sisteSebra: typeof sebraer[number] | undefined;
-let sistePalme: { posisjon: Posisjon } | undefined;
+let sisteJuletre: typeof juletraer[number] | undefined;
 let sisteRudolf: typeof reinsdyr[number] | undefined;
 
 document.addEventListener('mousemove', hendelse => {
@@ -255,7 +254,7 @@ document.addEventListener('mousemove', hendelse => {
     const love = erPaaLove(pageX, pageY, rot.clientWidth, rot.getBoundingClientRect().height);
     const elefant = elefanter.find(({posisjon}) => erPaaElefantPosisjon(pageX, pageY, posisjon));
     const ape = aper.find(({posisjon}) => erPaaApe(pageX, pageY, posisjon));
-    const palme = palmer.find(({posisjon}) => erPaaPalme(pageX, pageY, posisjon));
+    const juletre = juletraer.find(({posisjon}) => erPaaJuletre(pageX, pageY, posisjon));
     const lovePosisjon = lover.find(({posisjon}) => erPaaLovePosisjon(pageX, pageY, posisjon));
     const sjiraff = sjiraffer.find(({posisjon}) => erPaaSjiraff(pageX, pageY, posisjon));
     const flodhest = flodhester.find(({posisjon}) => erPaaFlodhest(pageX, pageY, posisjon));
@@ -263,7 +262,7 @@ document.addEventListener('mousemove', hendelse => {
     const krokodille = krokodiller.find(({posisjon}) => erPaaKrokodille(pageX, pageY, posisjon));
     const sebra = sebraer.find(({posisjon}) => erPaaSebra(pageX, pageY, posisjon));
     const rudolf = reinsdyr.find(({posisjon}) => erPaaRudolf(pageX, pageY, posisjon));
-    const dekket = (gorilla || love || elefant || ape || palme || sjiraff || flodhest || kamel || krokodille || sebra || rudolf) && erDekket(hendelse.target as Element | null);
+    const dekket = (gorilla || love || elefant || ape || juletre || sjiraff || flodhest || kamel || krokodille || sebra || rudolf) && erDekket(hendelse.target as Element | null);
 
     const gorillaTreff = !dekket ? gorilla?.bilde : undefined;
     if (gorillaTreff && gorillaTreff !== sistePaa) {
@@ -319,9 +318,9 @@ document.addEventListener('mousemove', hendelse => {
     if (rudolfTreff && rudolfTreff !== sisteRudolf) baesj(rudolfTreff.kuler, rudolfTreff.hale);
     sisteRudolf = rudolfTreff;
 
-    const palmeTreff = !dekket ? palme : undefined;
-    if (palmeTreff && palmeTreff !== sistePalme) fellKokosnotter(palmeTreff.kokosnotter);
-    sistePalme = palmeTreff;
+    const juletreTreff = !dekket ? juletre : undefined;
+    if (juletreTreff && juletreTreff !== sisteJuletre) fellJulekuler(juletreTreff.julekuler);
+    sisteJuletre = juletreTreff;
 });
 
 const erSkjemafelt = (element: EventTarget | null) =>

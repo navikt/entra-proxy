@@ -5,7 +5,6 @@ const GJESP_VARIGHET = 2000;
 const SPYTT_VARIGHET = 1800;
 const SNAPP_VARIGHET = 1500;
 const SEBRA_VARIGHET = 1400;
-const KOKOSNOTT_FALL = 105;
 
 export function viftMedHalen(hale: SVGUseElement) {
     if (redusertBevegelse()) return;
@@ -95,12 +94,13 @@ export function kastMedHodet(hode: SVGUseElement) {
     })), {duration: SEBRA_VARIGHET});
 }
 
-export function fellKokosnotter(kokosnotter: SVGUseElement[]) {
+export function fellJulekuler(julekuler: SVGUseElement[]) {
     if (redusertBevegelse()) return;
-    kokosnotter.forEach((kokosnott, i) => {
-        if (kokosnott.getAnimations().length > 0) return;
-        const fall = KOKOSNOTT_FALL + i * 3;
-        kokosnott.animate([
+    julekuler.forEach((julekule, i) => {
+        if (julekule.getAnimations().length > 0) return;
+        const {y, height} = julekule.getBBox();
+        const fall = -y - height / 2;
+        julekule.animate([
             {transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0, easing: 'ease-in'},
             {transform: `translate(${(i - 1) * 6}px, ${fall}px) rotate(${180 + i * 90}deg)`, opacity: 1, offset: .35, easing: 'ease-out'},
             {transform: `translate(${(i - 1) * 9}px, ${fall - 14}px) rotate(${240 + i * 90}deg)`, opacity: 1, offset: .45, easing: 'ease-in'},

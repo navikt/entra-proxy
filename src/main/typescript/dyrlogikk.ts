@@ -50,14 +50,13 @@ export const apePosisjoner = (sidebredde: number, sidehoyde: number) =>
 export const erPaaApe = (sideX: number, sideY: number, posisjon: Posisjon) =>
     erPaaBoks(sideX, sideY, posisjon, APE_BOKS);
 
-// Palmekronen i flisen (palmen står i 608,584 med skala 0,9); boksen dekker kokosnøttene
-export const PALME_BOKS: Boks = {x: 588, y: 468, bredde: 48, hoyde: 36};
+export const JULETRE_BOKS: Boks = {x: 539, y: 392, bredde: 138, hoyde: 192};
 
-export const palmePosisjoner = (sidebredde: number, sidehoyde: number) =>
-    boksPosisjoner(PALME_BOKS, sidebredde, sidehoyde);
+export const juletrePosisjoner = (sidebredde: number, sidehoyde: number) =>
+    boksPosisjoner(JULETRE_BOKS, sidebredde, sidehoyde);
 
-export const erPaaPalme = (sideX: number, sideY: number, posisjon: Posisjon) =>
-    erPaaBoks(sideX, sideY, posisjon, PALME_BOKS);
+export const erPaaJuletre = (sideX: number, sideY: number, posisjon: Posisjon) =>
+    erPaaBoks(sideX, sideY, posisjon, JULETRE_BOKS);
 
 // Sjiraffen i flisen (står i 377,303 rotert -8 grader); boksen dekker kropp, hals og hode
 export const SJIRAFF_BOKS: Boks = {x: 312, y: 198, bredde: 115, hoyde: 205};

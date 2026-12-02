@@ -74,6 +74,29 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
     });
 }
 
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`Christmas baubles respect ${reducedMotion} motion preference`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion});
+        await app.open('404');
+        await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
+        const baubles = app.page.locator('use[href="/images/wildlife.svg#christmas-bauble-1"]');
+        const viewport = app.page.viewportSize();
+        if (!viewport) throw new Error('Missing viewport size');
+        for (const bauble of await baubles.all()) {
+            const box = await bauble.boundingBox();
+            if (box && box.x > 0 && box.y > 0
+                && box.x + box.width < viewport.width && box.y + box.height < viewport.height) {
+                await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+                await expect.poll(() => bauble.evaluate(
+                    element => element.getAnimations().length
+                )).toBe(reducedMotion === 'reduce' ? 0 : 1);
+                return;
+            }
+        }
+        throw new Error('No visible Christmas bauble');
+    });
+}
+
 test('start page navigation uses links', async ({app}) => {
     await app.open('index');
     expect(await app.page.locator('nav a').evaluateAll(links => links.map(link => link.getAttribute('href'))))

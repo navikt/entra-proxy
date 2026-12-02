@@ -38,6 +38,40 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
             elements.some(element => [...element.attributes].some(attribute => attribute.name.startsWith('on')))
         )).toBe(false);
     });
+
+    test(`${name} displays snow without blocking interaction`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion: 'no-preference'});
+        await app.open(name.slice(0, -5));
+        for (const pseudo of ['::before', '::after']) {
+            const style = await app.page.locator('body').evaluate((body, pseudo) => {
+                const style = getComputedStyle(body, pseudo);
+                return {
+                    content: style.content,
+                    backgroundImage: style.backgroundImage,
+                    animationName: style.animationName,
+                    position: style.position,
+                    pointerEvents: style.pointerEvents,
+                    zIndex: style.zIndex
+                };
+            }, pseudo);
+            expect(style.content).toBe('""');
+            expect(style.backgroundImage).toContain('radial-gradient');
+            expect(style.animationName).toBe('snowfall');
+            expect(style.position).toBe('fixed');
+            expect(style.pointerEvents).toBe('none');
+            expect(style.zIndex).toBe('-1');
+        }
+    });
+
+    test(`${name} respects reduced motion for snow`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion: 'reduce'});
+        await app.open(name.slice(0, -5));
+        for (const pseudo of ['::before', '::after']) {
+            expect(await app.page.locator('body').evaluate(
+                (body, pseudo) => getComputedStyle(body, pseudo).animationName, pseudo
+            )).toBe('none');
+        }
+    });
 }
 
 test('start page navigation uses links', async ({app}) => {

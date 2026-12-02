@@ -75,7 +75,7 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
 }
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    test(`Christmas baubles respect ${reducedMotion} motion preference`, async ({app}) => {
+    test(`Christmas tree animations respect ${reducedMotion} motion preference`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');
         await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
@@ -90,6 +90,22 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                 await expect.poll(() => bauble.evaluate(
                     element => element.getAnimations().length
                 )).toBe(reducedMotion === 'reduce' ? 0 : 1);
+                const star = bauble.locator('..').locator('use[href="/images/wildlife.svg#christmas-star"]');
+                await expect.poll(() => star.evaluate(
+                    element => element.getAnimations().length
+                )).toBe(reducedMotion === 'reduce' ? 0 : 1);
+                if (reducedMotion === 'no-preference') {
+                    await star.evaluate(element => {
+                        const animation = element.getAnimations()[0];
+                        if (!animation) throw new Error('Missing star animation');
+                        animation.pause();
+                        animation.currentTime = 450;
+                    });
+                    await expect(star).toHaveCSS('opacity', '1');
+                    await expect(star).toHaveCSS('filter', /brightness\(1\.8\).*drop-shadow/);
+                } else {
+                    await expect(star).toHaveCSS('opacity', '0');
+                }
                 return;
             }
         }

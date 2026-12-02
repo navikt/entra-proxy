@@ -1,5 +1,5 @@
 import {nesteRickrollSteg, RICKROLL_KODE, erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
-import {baesj, bukk, fellJulekuler, gjesp, hopp, kastBanan, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
+import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastBanan, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
     document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -19,7 +19,7 @@ let flodhester: { posisjon: Posisjon; munn: SVGUseElement; kjeve: SVGUseElement 
 let kamler: { posisjon: Posisjon; hode: SVGUseElement; spytt: SVGCircleElement }[] = [];
 let krokodiller: { posisjon: Posisjon; kjeve: SVGUseElement }[] = [];
 let sebraer: { posisjon: Posisjon; hode: SVGUseElement }[] = [];
-let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[] }[] = [];
+let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[]; stjerne: SVGUseElement }[] = [];
 let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement }[] = [];
 
 // Løven står i 131,87 i flisen, rotert -8 grader og skalert 0,78; halen sitter fast i kroppen i 55,40 (lokale koordinater)
@@ -217,9 +217,12 @@ function plasserDyr() {
             julekule.setAttribute('href', `/images/wildlife.svg#${id}`);
             return julekule;
         });
-        svg.append(...julekuler);
+        const stjerne = svgElement('use');
+        stjerne.setAttribute('href', '/images/wildlife.svg#christmas-star');
+        stjerne.style.cssText = 'opacity:0;filter:brightness(1.8) drop-shadow(0 0 10px #ffe58a)';
+        svg.append(...julekuler, stjerne);
         lag.append(svg);
-        return {posisjon, julekuler};
+        return {posisjon, julekuler, stjerne};
     });
 }
 
@@ -319,7 +322,10 @@ document.addEventListener('mousemove', hendelse => {
     sisteRudolf = rudolfTreff;
 
     const juletreTreff = !dekket ? juletre : undefined;
-    if (juletreTreff && juletreTreff !== sisteJuletre) fellJulekuler(juletreTreff.julekuler);
+    if (juletreTreff && juletreTreff !== sisteJuletre) {
+        fellJulekuler(juletreTreff.julekuler);
+        blinkStjerne(juletreTreff.stjerne);
+    }
     sisteJuletre = juletreTreff;
 });
 

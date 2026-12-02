@@ -94,6 +94,15 @@ export function kastMedHodet(hode: SVGUseElement) {
     })), {duration: SEBRA_VARIGHET});
 }
 
+export function blinkStjerne(stjerne: SVGUseElement) {
+    if (redusertBevegelse() || stjerne.getAnimations().length > 0) return;
+    stjerne.animate([{opacity: 0}, {opacity: 1}, {opacity: 0}], {
+        duration: 900,
+        iterations: 3,
+        easing: 'ease-in-out'
+    });
+}
+
 export function fellJulekuler(julekuler: SVGUseElement[]) {
     if (redusertBevegelse()) return;
     julekuler.forEach((julekule, i) => {

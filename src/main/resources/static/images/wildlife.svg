@@ -154,7 +154,7 @@
             <path d="M0-190-60-76H60Z" fill="#3f7d44"/>
             <path d="M0-190-42-120H42Z" fill="#4a8d50"/>
             <path d="M-34-124Q0-106 34-124M-51-86Q0-62 51-86M-66-48Q0-22 66-48" stroke="#e8bd54" stroke-width="4" stroke-linecap="round"/>
-            <path d="m0-212 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f3ce45" stroke="#fff0bc" stroke-width="2"/>
+            <path id="christmas-star" d="m0-212 6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f3ce45" stroke="#fff0bc" stroke-width="2"/>
             <circle cx="7" cy="-151" r="5" fill="#fff3df"/>
             <circle cx="32" cy="-104" r="5" fill="#dc3434"/>
             <circle cx="-24" cy="-72" r="5" fill="#fff3df"/>

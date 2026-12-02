@@ -159,6 +159,16 @@
             <circle cx="32" cy="-104" r="5" fill="#dc3434"/>
             <circle cx="-24" cy="-72" r="5" fill="#fff3df"/>
             <circle cx="45" cy="-45" r="5" fill="#f3ce45"/>
+            <g id="christmas-presents">
+                <rect x="-58" y="-23" width="36" height="25" rx="3" fill="#dc3434"/>
+                <rect x="-61" y="-27" width="42" height="8" rx="2" fill="#ed4848"/>
+                <path d="M-40-27C-59-28-55-42-47-36L-40-27C-21-28-25-42-33-36Z" fill="#f3ce45"/>
+                <path d="M-43-27H-37V2H-43ZM-58-12H-22V-6H-58Z" fill="#f3ce45"/>
+                <rect x="17" y="-33" width="29" height="35" rx="3" fill="#477b9e"/>
+                <rect x="14" y="-37" width="35" height="8" rx="2" fill="#619abb"/>
+                <path d="M31-37C14-38 18-51 25-45L31-37C48-38 44-51 37-45Z" fill="#fff0bc"/>
+                <path d="M28-37H34V2H28ZM17-17H46V-11H17Z" fill="#fff0bc"/>
+            </g>
         </g>
         <circle id="christmas-bauble-1" cx="-23" cy="-132" r="7" fill="#dc3434"/>
         <circle id="christmas-bauble-2" cx="20" cy="-94" r="7" fill="#f3ce45"/>

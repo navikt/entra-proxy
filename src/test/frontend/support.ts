@@ -34,7 +34,7 @@ export const test = base.extend<{app: App}>({
             const index = responses.findIndex(response => response.url === url.pathname + url.search);
             const response = index >= 0 ? responses.splice(index, 1)[0] : undefined;
             if (!response) {
-                errors.push(`Unexpected API request: ${route.request().url()}`);
+                errors.push(`Uventet API-kall: ${route.request().url()}`);
                 await route.abort();
             } else if (response.abort) {
                 await route.abort('failed');
@@ -52,14 +52,14 @@ export const test = base.extend<{app: App}>({
             page,
             calls,
             async open(name, nextResponses = [], query = '') {
-                expect(responses, 'Unconsumed mock responses before navigation').toHaveLength(0);
+                expect(responses, 'Ubrukte simulerte svar før navigasjon').toHaveLength(0);
                 responses = [...nextResponses];
                 calls.length = 0;
                 await page.goto(`${name === 'index' ? '' : '/html'}/${name}.html${query}`);
             }
         });
-        expect(errors, 'Browser errors and unexpected API requests').toEqual([]);
-        expect(responses, 'Unconsumed mock responses').toHaveLength(0);
+        expect(errors, 'Nettleserfeil og uventede API-kall').toEqual([]);
+        expect(responses, 'Ubrukte simulerte svar').toHaveLength(0);
     }
 });
 

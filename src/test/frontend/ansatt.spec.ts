@@ -14,7 +14,7 @@ const ansatt = {
     orgTilknytninger: [{orgEnhet: enhet}]
 };
 
-test('loads the compiled employee module over HTTP', async ({app}) => {
+test('laster den kompilerte ansattmodulen over HTTP', async ({app}) => {
     await app.open('ansatt');
     const scripts = app.page.locator('script');
     await expect(scripts).toHaveCount(2);
@@ -25,7 +25,7 @@ test('loads the compiled employee module over HTTP', async ({app}) => {
     expect(response.headers()['content-type']).toContain('text/javascript');
 });
 
-test('renders employee, leader, units and group counts; filters and sorts groups', async ({app}) => {
+test('viser ansatt, leder, enheter og antall gruppemedlemmer; filtrerer og sorterer grupper', async ({app}) => {
     await app.open('ansatt', [
         json('/api/v1/nom/enhet/A123456', ansatt),
         json('/api/v1/ansatt/tilganger/A123456', [{rolle: 'Gruppe 10', gruppeId: 'g10'}, {rolle: 'Gruppe 2', gruppeId: 'g2'}]),
@@ -68,7 +68,7 @@ test('renders employee, leader, units and group counts; filters and sorts groups
     await expect(page.locator('th[aria-sort]')).toContainText('Antall medlemmer');
 });
 
-test('URL lookup displays leaders per unit for multiple affiliations', async ({app}) => {
+test('URL-oppslag viser ledere per enhet ved flere tilknytninger', async ({app}) => {
     await app.open('ansatt', [
         json('/api/v1/nom/enhet/A123456', {
             ...ansatt, orgTilknytninger: [{orgEnhet: enhet}, {orgEnhet: {...enhet, ledere: null}}]
@@ -86,10 +86,10 @@ test('URL lookup displays leaders per unit for multiple affiliations', async ({a
 });
 
 for (const [name, response] of [
-    ['empty', {url: '/api/v1/nom/enhet/A123456', body: ''}],
+    ['tomt svar', {url: '/api/v1/nom/enhet/A123456', body: ''}],
     ['null', json('/api/v1/nom/enhet/A123456', null)]
 ] satisfies [string, MockResponse][]) {
-    test(`${name} employee responses leave results hidden and restore controls`, async ({app}) => {
+    test(`ansattoppslag med ${name} holder resultatene skjult og aktiverer skjemakontrollene igjen`, async ({app}) => {
         await app.open('ansatt', [response]);
         const {page} = app;
         await submit(page, '#ansatt-form', 'a123456');
@@ -102,11 +102,11 @@ for (const [name, response] of [
 }
 
 for (const [name, response, message] of [
-    ['problem detail', json('/api/v1/nom/enhet/A123456', {detail: 'Ingen tilgang'}, 403), 'Henting feilet: Ingen tilgang'],
-    ['HTTP error', {url: '/api/v1/nom/enhet/A123456', status: 500, body: ''}, 'Henting feilet: Kunne ikke hente nom-data (HTTP 500).'],
-    ['network error', {url: '/api/v1/nom/enhet/A123456', abort: true}, 'Henting feilet: Failed to fetch']
+    ['feildetaljer', json('/api/v1/nom/enhet/A123456', {detail: 'Ingen tilgang'}, 403), 'Henting feilet: Ingen tilgang'],
+    ['HTTP-feil', {url: '/api/v1/nom/enhet/A123456', status: 500, body: ''}, 'Henting feilet: Kunne ikke hente nom-data (HTTP 500).'],
+    ['nettverksfeil', {url: '/api/v1/nom/enhet/A123456', abort: true}, 'Henting feilet: Failed to fetch']
 ] satisfies [string, MockResponse, string][]) {
-    test(`employee ${name} is visible and restores controls`, async ({app}) => {
+    test(`ansattoppslag viser ${name} og aktiverer skjemakontrollene igjen`, async ({app}) => {
         await app.open('ansatt', [response]);
         const {page} = app;
         await submit(page, '#ansatt-form', 'a123456');
@@ -117,7 +117,7 @@ for (const [name, response, message] of [
     });
 }
 
-test('scrolling starts above 50 groups and a new lookup clears prior results', async ({app}) => {
+test('rullefelt vises ved flere enn 50 grupper, og et nytt oppslag tømmer tidligere resultater', async ({app}) => {
     await app.open('ansatt', [
         json('/api/v1/nom/enhet/A123456', ansatt),
         json('/api/v1/ansatt/tilganger/A123456', Array.from({length: 50}, (_, i) => ({rolle: `Gruppe ${i}`}))),
@@ -144,7 +144,7 @@ test('scrolling starts above 50 groups and a new lookup clears prior results', a
     await expect(page.locator('[aria-sort]')).toHaveCount(0);
 });
 
-test('browser validation blocks missing and malformed employee IDs', async ({app}) => {
+test('nettleservalidering avviser manglende og ugyldige ansatt-ID-er', async ({app}) => {
     await app.open('ansatt');
     const {page} = app;
     await page.locator('#sok-ansatt').click();

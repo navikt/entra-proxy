@@ -21,14 +21,14 @@ const matriseUrl = '/api/v1/gruppe/medlemmer/sok/per-ansatt?gruppeNavn=TEMA';
 
 for (const name of ['src/main/resources/static', 'src/main/resources/static/html']
     .flatMap(dir => readdirSync(dir)).filter(name => name.endsWith('.html'))) {
-    test(`${name} loads compiled modules over HTTP and has no inline handlers`, async ({app}) => {
+    test(`${name} laster kompilerte moduler over HTTP og har ingen innebygde hendelsesbehandlere`, async ({app}) => {
         await app.open(name.slice(0, -5));
         const scripts = app.page.locator('script');
         for (const script of await scripts.all()) {
             await expect(script).toHaveAttribute('type', 'module');
             await expect(script).toBeEmpty();
             const src = await script.getAttribute('src');
-            if (!src) throw new Error(`Missing script source in ${name}`);
+            if (!src) throw new Error(`Mangler skriptkilde i ${name}`);
             expect(src).toMatch(/^\/.*\.js$/);
             const response = await app.page.request.get(src);
             expect(response.ok(), src).toBe(true);
@@ -39,7 +39,7 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
         )).toBe(false);
     });
 
-    test(`${name} displays snow without blocking interaction`, async ({app}) => {
+    test(`${name} viser snø uten å hindre brukerinteraksjon`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion: 'no-preference'});
         await app.open(name.slice(0, -5));
         for (const pseudo of ['::before', '::after']) {
@@ -63,7 +63,7 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
         }
     });
 
-    test(`${name} respects reduced motion for snow`, async ({app}) => {
+    test(`${name} respekterer redusert bevegelse for snø`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion: 'reduce'});
         await app.open(name.slice(0, -5));
         for (const pseudo of ['::before', '::after']) {
@@ -75,12 +75,12 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
 }
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    test(`Monkey throws a Christmas present with ${reducedMotion} motion preference`, async ({app}) => {
+    test(`apen kaster en julegave med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');
         await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
         const viewport = app.page.viewportSize();
-        if (!viewport) throw new Error('Missing viewport size');
+        if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
         for (const monkey of await app.page.locator('use[href="/images/wildlife.svg#monkey"]').all()) {
             const box = await monkey.boundingBox();
             if (!box || box.x < 0 || box.y < 0
@@ -94,7 +94,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
             if (reducedMotion === 'no-preference') {
                 const iterations = await gift.evaluate(element => {
                     const animation = element.getAnimations()[0];
-                    if (!animation?.effect) throw new Error('Missing present animation');
+                    if (!animation?.effect) throw new Error('Mangler gaveanimasjon');
                     animation.pause();
                     animation.currentTime = 480;
                     return animation.effect.getTiming().iterations;
@@ -110,15 +110,15 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
             await expect(gift).toHaveCSS('opacity', '1');
             return;
         }
-        throw new Error('No visible monkey');
+        throw new Error('Ingen synlig ape');
     });
 
-    test(`Gorilla throws a Christmas present while jumping with ${reducedMotion} motion preference`, async ({app}) => {
+    test(`gorillaen kaster en julegave mens den hopper med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');
         await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
         const viewport = app.page.viewportSize();
-        if (!viewport) throw new Error('Missing viewport size');
+        if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
         for (const gorilla of await app.page.locator('img[src="/images/gorilla.svg"]').all()) {
             const box = await gorilla.boundingBox();
             if (!box || box.x < 0 || box.y < 0
@@ -133,7 +133,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
             if (reducedMotion === 'no-preference') {
                 await gift.evaluate(element => {
                     const animation = element.getAnimations()[0];
-                    if (!animation) throw new Error('Missing present animation');
+                    if (!animation) throw new Error('Mangler gaveanimasjon');
                     animation.pause();
                     animation.currentTime = 600;
                 });
@@ -149,16 +149,16 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
             }
             return;
         }
-        throw new Error('No visible gorilla');
+        throw new Error('Ingen synlig gorilla');
     });
 
-    test(`Rudolf's nose glows only while hovered with ${reducedMotion} motion preference`, async ({app}) => {
+    test(`Rudolfs nese lyser bare når musepekeren er over den med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');
         await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
         const noses = app.page.locator('use[href="/images/wildlife.svg#rudolf-nose"]');
         const viewport = app.page.viewportSize();
-        if (!viewport) throw new Error('Missing viewport size');
+        if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
         for (const nose of await noses.all()) {
             const box = await nose.boundingBox();
             if (box && box.x > 0 && box.y > 0
@@ -172,16 +172,16 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                 return;
             }
         }
-        throw new Error('No visible Rudolf nose');
+        throw new Error('Ingen synlig Rudolf-nese');
     });
 
-    test(`Christmas tree animations respect ${reducedMotion} motion preference`, async ({app}) => {
+    test(`juletreanimasjoner respekterer bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');
         await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
         const baubles = app.page.locator('use[href="/images/wildlife.svg#christmas-bauble-1"]');
         const viewport = app.page.viewportSize();
-        if (!viewport) throw new Error('Missing viewport size');
+        if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
         for (const bauble of await baubles.all()) {
             const box = await bauble.boundingBox();
             if (box && box.x > 0 && box.y > 0
@@ -197,7 +197,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                 if (reducedMotion === 'no-preference') {
                     await star.evaluate(element => {
                         const animation = element.getAnimations()[0];
-                        if (!animation) throw new Error('Missing star animation');
+                        if (!animation) throw new Error('Mangler stjerneanimasjon');
                         animation.pause();
                         animation.currentTime = 450;
                     });
@@ -209,17 +209,17 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                 return;
             }
         }
-        throw new Error('No visible Christmas bauble');
+        throw new Error('Ingen synlig julekule');
     });
 }
 
-test('start page navigation uses links', async ({app}) => {
+test('navigasjon på startsiden bruker lenker', async ({app}) => {
     await app.open('index');
     expect(await app.page.locator('nav a').evaluateAll(links => links.map(link => link.getAttribute('href'))))
         .toEqual(['/html/ansatt.html', '/html/grupper.html', '/html/gruppematrise.html']);
 });
 
-test('cache button reports success', async ({app}) => {
+test('cacheknappen viser at oppfriskingen var vellykket', async ({app}) => {
     await app.open('index', [json(cacheUrl, 17)]);
     const {page, calls} = app;
     await page.locator('#oppfrisk-caches').click();
@@ -231,12 +231,12 @@ test('cache button reports success', async ({app}) => {
 });
 
 for (const [name, response, message] of [
-    ['problem detail', json(cacheUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
-    ['HTTP error', {url: cacheUrl, status: 500, body: ''}, 'Kunne ikke oppfriske cache (HTTP 500).'],
-    ['redirect', {url: cacheUrl, status: 302, headers: {location: '/index.html'}, body: ''}, 'Failed to fetch'],
-    ['network error', {url: cacheUrl, abort: true}, 'Failed to fetch']
+    ['feildetaljer', json(cacheUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
+    ['HTTP-feil', {url: cacheUrl, status: 500, body: ''}, 'Kunne ikke oppfriske cache (HTTP 500).'],
+    ['omdirigering', {url: cacheUrl, status: 302, headers: {location: '/index.html'}, body: ''}, 'Failed to fetch'],
+    ['nettverksfeil', {url: cacheUrl, abort: true}, 'Failed to fetch']
 ] satisfies [string, MockResponse, string][]) {
-    test(`cache ${name} remains visible and restores the button`, async ({app}) => {
+    test(`cachefeil ved ${name} forblir synlig og knappen aktiveres igjen`, async ({app}) => {
         await app.open('index', [response]);
         const {page} = app;
         await page.locator('#oppfrisk-caches').click();
@@ -247,7 +247,7 @@ for (const [name, response, message] of [
 }
 
 for (const [name, parameter] of [['403', 'arsak'], ['401', 'navident']]) {
-    test(`${name} displays query values as text only`, async ({app}) => {
+    test(`${name} viser spørringsverdier kun som tekst`, async ({app}) => {
         await app.open(name);
         await expect(app.page.locator(`#${parameter}`)).toBeHidden();
         const value = '<img src=x onerror=alert(1)>';
@@ -259,10 +259,10 @@ for (const [name, parameter] of [['403', 'arsak'], ['401', 'navident']]) {
 }
 
 for (const [name, response, message] of [
-    ['HTTP error', {status: 500, body: ''}, 'Kunne ikke hente gruppenavnforslag (HTTP 500).'],
-    ['invalid data', {json: {}}, 'Uventet respons: forventet en liste med gruppenavn.']
+    ['HTTP-feil', {status: 500, body: ''}, 'Kunne ikke hente gruppenavnforslag (HTTP 500).'],
+    ['ugyldige data', {json: {}}, 'Uventet respons: forventet en liste med gruppenavn.']
 ] as const) {
-    test(`group suggestions report ${name} without disabling search`, async ({app}) => {
+    test(`gruppeforslag viser ${name} uten å deaktivere søk`, async ({app}) => {
         await app.page.route('**/gruppenavn.json', route => route.fulfill(response));
         await app.open('grupper');
         await expect(app.page.locator('#gruppenavn-status')).toHaveText(`Henting av gruppenavnforslag feilet: ${message}`);
@@ -272,7 +272,7 @@ for (const [name, response, message] of [
     });
 }
 
-test('group explorer loads unit suggestions from a static file', async ({app}) => {
+test('gruppeutforskeren laster enhetsforslag fra en statisk fil', async ({app}) => {
     await app.open('grupper');
     const option = app.page.locator('#enheter option[value="vy600u"]');
     await expect(option).toHaveAttribute('value', 'vy600u');
@@ -281,7 +281,7 @@ test('group explorer loads unit suggestions from a static file', async ({app}) =
     await expect(app.page.locator('#enheter-status')).toBeEmpty();
 });
 
-test('unit search allows typing names longer than six characters but requires an ID for submission', async ({app}) => {
+test('enhetssøk tillater navn lengre enn seks tegn, men krever en ID ved innsending', async ({app}) => {
     await app.open('grupper');
     const input = app.page.locator('#tilgangsenhetId');
     await input.pressSequentially('Kontroll');
@@ -294,10 +294,10 @@ test('unit search allows typing names longer than six characters but requires an
 });
 
 for (const [name, response, message] of [
-    ['HTTP error', {status: 500, body: ''}, 'Kunne ikke hente enhetsforslag (HTTP 500).'],
-    ['invalid data', {json: {}}, 'Uventet respons: forventet en liste med orgEnheter.']
+    ['HTTP-feil', {status: 500, body: ''}, 'Kunne ikke hente enhetsforslag (HTTP 500).'],
+    ['ugyldige data', {json: {}}, 'Uventet respons: forventet en liste med orgEnheter.']
 ] as const) {
-    test(`unit suggestions report ${name} without disabling search`, async ({app}) => {
+    test(`enhetsforslag viser ${name} uten å deaktivere søk`, async ({app}) => {
         await app.page.route('**/enheter.json', route => route.fulfill(response));
         await app.open('grupper');
         await expect(app.page.locator('#enheter-status')).toHaveText(`Henting av enhetsforslag feilet: ${message}`);
@@ -307,7 +307,7 @@ for (const [name, response, message] of [
     });
 }
 
-test('group explorer compares base members with leave status by default', async ({app}) => {
+test('gruppeutforskeren sammenligner basismedlemmer med permisjonsstatus som standard', async ({app}) => {
     await app.open('grupper', [
         json(basisUrl, ansatte),
         json(permisjonUrl, [{navIdent: 'B123456'}]),
@@ -345,11 +345,11 @@ test('group explorer compares base members with leave status by default', async 
 });
 
 for (const [name, response, error] of [
-    ['empty leave group', json(permisjonUrl, []), undefined],
-    ['failed leave lookup', json(permisjonUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
-    ['invalid leave lookup', json(permisjonUrl, {}), 'Uventet respons: forventet en liste med nav-identer.']
+    ['tom permisjonsgruppe', json(permisjonUrl, []), undefined],
+    ['feil ved permisjonsoppslag', json(permisjonUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
+    ['ugyldig svar fra permisjonsoppslag', json(permisjonUrl, {}), 'Uventet respons: forventet en liste med nav-identer.']
 ] satisfies [string, MockResponse, string | undefined][]) {
-    test(`base member view handles ${name}`, async ({app}) => {
+    test(`visningen av basismedlemmer håndterer ${name}`, async ({app}) => {
         await app.open('grupper', [
             json(basisUrl, ansatte), response, json(nomBulkUrl, nomAnsatte),
             {url: enhetsnavnUrl, body: 'Testenhet'}
@@ -371,7 +371,7 @@ for (const [name, response, error] of [
     });
 }
 
-test('group explorer adds and removes comparison panels', async ({app}) => {
+test('gruppeutforskeren legger til og fjerner sammenligningspaneler', async ({app}) => {
     await app.open('grupper', [
         json(basisUrl, ansatte),
         json(sammenligningUrl, [ansatte[0]]),
@@ -404,7 +404,7 @@ test('group explorer adds and removes comparison panels', async ({app}) => {
     await expect(page.locator('html')).not.toHaveClass(/soker/);
 });
 
-test.describe('group comparison details', () => {
+test.describe('detaljer for gruppesammenligning', () => {
     test.beforeEach(async ({app}) => {
         await app.open('grupper', [
             json(basisUrl, ansatte),
@@ -422,7 +422,7 @@ test.describe('group comparison details', () => {
         await expect(app.page.locator('#sammenligning-detaljer')).toBeVisible();
     });
 
-    test('enriches units and displays membership summaries', async ({app}) => {
+    test('beriker enheter og viser oppsummeringer av medlemskap', async ({app}) => {
         const {page, calls} = app;
         expect(calls).toHaveLength(8);
         const nomCall = calls.find(call => new URL(call.url()).pathname === nomBulkUrl);
@@ -446,8 +446,8 @@ test.describe('group comparison details', () => {
         await expect(rows.nth(1).locator('td').nth(4)).toHaveText('\u2713');
     });
 
-    for (const [name, column] of [['employee ID', 0], ['permission status', 5]] as const) {
-        test(`sorts by ${name}`, async ({app}) => {
+    for (const [name, column] of [['ansatt-ID', 0], ['permisjonsstatus', 5]] as const) {
+        test(`sorterer etter ${name}`, async ({app}) => {
             const sort = app.page.locator('#sammenligning-tabell-overskrift .sorter-knapp').nth(column);
             await sort.click();
             await sort.click();
@@ -456,7 +456,7 @@ test.describe('group comparison details', () => {
         });
     }
 
-    test('copies unit details and memberships', async ({app}) => {
+    test('kopierer enhetsdetaljer og medlemskap', async ({app}) => {
         await app.page.locator('#kopier-detaljvisning').click();
         await expect(app.page.locator('#kopier-status')).toHaveText('Tabellen er kopiert til utklippstavlen.');
         const copied = await app.page.evaluate(() => navigator.clipboard.readText());
@@ -467,14 +467,14 @@ test.describe('group comparison details', () => {
 });
 
 for (const [name, response, error, reverseLookups] of [
-    ['empty group', json(permisjonUrl, []), undefined],
-    ['empty group with reversed mock declarations', json(permisjonUrl, []), undefined, true],
-    ['HTTP error', json(permisjonUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
-    ['network error', {url: permisjonUrl, abort: true}, 'Failed to fetch'],
-    ['invalid list', json(permisjonUrl, {}), 'Uventet respons: forventet en liste med nav-identer.'],
-    ['invalid member', json(permisjonUrl, [{navIdent: 42}]), 'Uventet respons: forventet en liste med nav-identer.']
+    ['tom gruppe', json(permisjonUrl, []), undefined],
+    ['tom gruppe med omvendt rekkefølge på simulerte svar', json(permisjonUrl, []), undefined, true],
+    ['HTTP-feil', json(permisjonUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
+    ['nettverksfeil', {url: permisjonUrl, abort: true}, 'Failed to fetch'],
+    ['ugyldig liste', json(permisjonUrl, {}), 'Uventet respons: forventet en liste med nav-identer.'],
+    ['ugyldig medlem', json(permisjonUrl, [{navIdent: 42}]), 'Uventet respons: forventet en liste med nav-identer.']
 ] satisfies [string, MockResponse, string | undefined, boolean?][]) {
-    test(`group details keep the permission column for ${name}`, async ({app}) => {
+    test(`gruppedetaljer beholder permisjonskolonnen ved ${name}`, async ({app}) => {
         const lookups = [
             response,
             json(nomBulkUrl, nomAnsatte)
@@ -516,7 +516,7 @@ for (const [id, response, extra, url] of [
     ['1234', nomAnsatte, [{url: enhetsnavnUrl, body: 'Testenhet'}], '/api/v1/nom/ansatte/1234'],
     ['ab123c', {ansatte: nomAnsatte, navn: 'Testenhet'}, [], '/api/v1/nom/ansatte/enhet/ab123c']
 ] satisfies [string, unknown, MockResponse[], string][]) {
-    test(`group explorer preserves URL lookup for ${id}`, async ({app}) => {
+    test(`gruppeutforskeren bevarer URL-oppslag for ${id}`, async ({app}) => {
         await app.open('grupper', [
             json(url, response), ...extra,
             json(permisjonUrl, [{navIdent: 'B123456'}]),
@@ -535,11 +535,11 @@ for (const [id, response, extra, url] of [
 }
 
 for (const [name, response, message] of [
-    ['HTTP error', json(basisUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
-    ['invalid list', json(basisUrl, {}), 'Uventet respons: forventet en liste med medlemmer.'],
-    ['invalid member', json(basisUrl, [{navIdent: 42, visningNavn: 'Ugyldig'}]), 'Uventet respons: mangler nav-ident eller navn.']
+    ['HTTP-feil', json(basisUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
+    ['ugyldig liste', json(basisUrl, {}), 'Uventet respons: forventet en liste med medlemmer.'],
+    ['ugyldig medlem', json(basisUrl, [{navIdent: 42, visningNavn: 'Ugyldig'}]), 'Uventet respons: mangler nav-ident eller navn.']
 ] satisfies [string, MockResponse, string][]) {
-    test(`group explorer reports ${name}`, async ({app}) => {
+    test(`gruppeutforskeren viser ${name}`, async ({app}) => {
         await app.open('grupper', [response]);
         const {page} = app;
         await submit(page, '#gruppe-form', 'Basis');
@@ -549,14 +549,14 @@ for (const [name, response, message] of [
     });
 }
 
-test('matrix requires a base group before searching memberships', async ({app}) => {
+test('matrisen krever en basisgruppe før søk etter medlemskap', async ({app}) => {
     await app.open('gruppematrise');
     await submit(app.page, '#sok-form', 'TEMA');
     expect(app.calls).toHaveLength(0);
     await expect(app.page.locator('#status')).toHaveText('Velg f\u00f8rst en gruppe som skal utforskes.');
 });
 
-test.describe('membership matrix', () => {
+test.describe('medlemskapsmatrise', () => {
     test.beforeEach(async ({app}) => {
         await app.open('gruppematrise', [
             json(basisUrl, ansatte),
@@ -573,7 +573,7 @@ test.describe('membership matrix', () => {
         await expect(app.page.locator('#status')).toHaveText('2 ansatte og 3 grupper');
     });
 
-    test('keeps base employees and filters group names', async ({app}) => {
+    test('beholder ansatte fra basisgruppen og filtrerer gruppenavn', async ({app}) => {
         const {page, calls} = app;
         expect(calls).toHaveLength(4);
         const nomCall = calls.find(call => new URL(call.url()).pathname === nomBulkUrl);
@@ -591,14 +591,14 @@ test.describe('membership matrix', () => {
         await expect(rows.first().locator('a')).toHaveAttribute('href', '/html/ansatt.html?ansattid=A123456');
     });
 
-    test('sorts employees by ID', async ({app}) => {
+    test('sorterer ansatte etter ID', async ({app}) => {
         const sort = app.page.locator('#tabell-overskrift th').first().locator('button');
         await sort.click();
         await sort.click();
         await expect(app.page.locator('#tabell-rader tr').first().locator('th')).toHaveText('B123456');
     });
 
-    test('copies employee memberships', async ({app}) => {
+    test('kopierer ansattes medlemskap', async ({app}) => {
         await app.page.locator('#kopier-matrise').click();
         await expect(app.page.locator('#kopier-status')).toHaveText('Matrisen er kopiert til utklippstavlen.');
         const copied = await app.page.evaluate(() => navigator.clipboard.readText());
@@ -611,7 +611,7 @@ for (const [id, response, url] of [
     ['1234', nomAnsatte, '/api/v1/nom/ansatte/1234'],
     ['ab123c', {ansatte: nomAnsatte, navn: 'Testenhet'}, '/api/v1/nom/ansatte/enhet/ab123c']
 ] satisfies [string, unknown, string][]) {
-    test(`matrix supports Nom lookup for ${id} and empty results`, async ({app}) => {
+    test(`matrisen støtter Nom-oppslag for ${id} og tomme resultater`, async ({app}) => {
         await app.open('gruppematrise', [
             json(url, response), json(nomBulkUrl, nomAnsatte),
             json('/api/v1/gruppe/medlemmer/sok/per-ansatt?gruppeNavn=MISSING', []), json(permisjonUrl, [])
@@ -626,7 +626,7 @@ for (const [id, response, url] of [
     });
 }
 
-test('matrix displays lookup errors', async ({app}) => {
+test('matrisen viser oppslagsfeil', async ({app}) => {
     await app.open('gruppematrise', [
         json(basisUrl, {detail: 'Ingen tilgang'}, 403),
         json(basisUrl, ansatte), json(nomBulkUrl, nomAnsatte),
@@ -642,13 +642,13 @@ test('matrix displays lookup errors', async ({app}) => {
 });
 
 for (const [name, response, error] of [
-    ['HTTP error', json(permisjonUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
-    ['empty HTTP error', {url: permisjonUrl, status: 503, body: ''}, 'Kunne ikke hente disablede brukere (HTTP 503).'],
-    ['network error', {url: permisjonUrl, abort: true}, 'Failed to fetch'],
-    ['invalid list', json(permisjonUrl, {}), 'Uventet respons: forventet en liste med nav-identer.'],
-    ['invalid member', json(permisjonUrl, [{navIdent: 42}]), 'Uventet respons: forventet en liste med nav-identer.']
+    ['HTTP-feil', json(permisjonUrl, {detail: 'Ingen tilgang'}, 403), 'Ingen tilgang'],
+    ['HTTP-feil uten svarinnhold', {url: permisjonUrl, status: 503, body: ''}, 'Kunne ikke hente disablede brukere (HTTP 503).'],
+    ['nettverksfeil', {url: permisjonUrl, abort: true}, 'Failed to fetch'],
+    ['ugyldig liste', json(permisjonUrl, {}), 'Uventet respons: forventet en liste med nav-identer.'],
+    ['ugyldig medlem', json(permisjonUrl, [{navIdent: 42}]), 'Uventet respons: forventet en liste med nav-identer.']
 ] satisfies [string, MockResponse, string][]) {
-    test(`matrix preserves partial results for permission ${name}`, async ({app}) => {
+    test(`matrisen bevarer delvise resultater ved ${name} i permisjonsoppslag`, async ({app}) => {
         await app.open('gruppematrise', [
             json(basisUrl, ansatte), json(nomBulkUrl, nomAnsatte),
             json(matriseUrl, [{ansatt: ansatte[0], grupper: ['TEMA']}]),
@@ -680,12 +680,12 @@ for (const [name, response, error] of [
 }
 
 for (const [name, response, error] of [
-    ['HTTP error', json(nomBulkUrl, {detail: 'Utilgjengelig'}, 503), 'HTTP 503'],
-    ['network error', {url: nomBulkUrl, abort: true}, 'Failed to fetch'],
-    ['invalid list', json(nomBulkUrl, {}), 'Uventet respons fra Nom: forventet en liste med ansatte med navident og orgTilknytninger.'],
-    ['invalid employee', json(nomBulkUrl, [{navident: 42}]), 'Uventet respons fra Nom: forventet en liste med ansatte med navident og orgTilknytninger.']
+    ['HTTP-feil', json(nomBulkUrl, {detail: 'Utilgjengelig'}, 503), 'HTTP 503'],
+    ['nettverksfeil', {url: nomBulkUrl, abort: true}, 'Failed to fetch'],
+    ['ugyldig liste', json(nomBulkUrl, {}), 'Uventet respons fra Nom: forventet en liste med ansatte med navident og orgTilknytninger.'],
+    ['ugyldig ansatt', json(nomBulkUrl, [{navident: 42}]), 'Uventet respons fra Nom: forventet en liste med ansatte med navident og orgTilknytninger.']
 ] satisfies [string, MockResponse, string][]) {
-    test(`matrix preserves partial results for Nom ${name}`, async ({app}) => {
+    test(`matrisen bevarer delvise resultater ved ${name} i Nom-oppslag`, async ({app}) => {
         await app.open('gruppematrise', [
             json(basisUrl, ansatte), response,
             json(matriseUrl, [{ansatt: ansatte[0], grupper: ['TEMA']}]),
@@ -713,7 +713,7 @@ for (const [name, response, error] of [
     });
 }
 
-test('matrix keeps unknown permission status visible when no matching memberships are returned', async ({app}) => {
+test('matrisen viser ukjent permisjonsstatus når ingen samsvarende medlemskap returneres', async ({app}) => {
     await app.open('gruppematrise', [
         json(basisUrl, ansatte), json(nomBulkUrl, nomAnsatte),
         json(matriseUrl, []), json(permisjonUrl, {detail: 'Utilgjengelig'}, 503)
@@ -726,7 +726,7 @@ test('matrix keeps unknown permission status visible when no matching membership
     await expect(page.locator('#status')).toContainText('Kunne ikke hente permisjonsstatus.');
 });
 
-test('matrix clears unavailable indicators and allows copying after successful lookups', async ({app}) => {
+test('matrisen fjerner feilmarkeringer og tillater kopiering etter vellykkede oppslag', async ({app}) => {
     await app.open('gruppematrise', [
         json(basisUrl, ansatte), json(nomBulkUrl, {}, 503),
         json(matriseUrl, [{ansatt: ansatte[0], grupper: ['TEMA']}]), json(permisjonUrl, {}, 503),
@@ -753,7 +753,7 @@ test('matrix clears unavailable indicators and allows copying after successful l
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('A123456;Testansatt A;1234;true');
 });
 
-test('matrix displays clipboard errors through the visible copy button', async ({app}) => {
+test('matrisen viser utklippstavlefeil via den synlige kopieringsknappen', async ({app}) => {
     await app.page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}));
     await app.open('gruppematrise', [
         json(basisUrl, ansatte), json(nomBulkUrl, nomAnsatte),
@@ -770,7 +770,7 @@ test('matrix displays clipboard errors through the visible copy button', async (
 });
 
 for (const name of ['grupper', 'gruppematrise']) {
-    test(`${name} requires a Nom unit object containing an employee list`, async ({app}) => {
+    test(`${name} krever et Nom-enhetsobjekt som inneholder en ansattliste`, async ({app}) => {
         await app.open(name, [json('/api/v1/nom/ansatte/enhet/ab123c', nomAnsatte)]);
         await submit(app.page, '#nom-form', 'ab123c');
         await expect(app.page.locator('#nom-status'))

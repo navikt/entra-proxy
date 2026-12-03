@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 # Hindre parallelle deploys av samme branch — køes opp i stedet.
 # cancel-in-progress: false fordi en pågående deploy ikke skal avbrytes midt i.
@@ -17,6 +18,7 @@ permissions:
 jobs:
   build:
     name: build
+    if: github.ref == 'refs/heads/main'
     permissions:
       checks: write    # publisere test-resultater til Checks API
       contents: read   # checkout kode

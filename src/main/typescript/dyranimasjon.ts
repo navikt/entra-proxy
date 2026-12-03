@@ -146,19 +146,19 @@ export function baesj(kuler: SVGUseElement, hale: SVGUseElement) {
     ], {duration: varighet});
 }
 
-export function spisBanan(banan: SVGUseElement) {
+export function vuggJulegave(gave: SVGUseElement) {
     if (redusertBevegelse()) return;
-    banan.animate([
+    gave.animate([
         {transform: 'translate(0, 0) rotate(0deg)'},
         {transform: 'translate(-5px, -4px) rotate(-12deg)'},
         {transform: 'translate(0, 0) rotate(0deg)'}
     ], {duration: 1600, iterations: Infinity, easing: 'ease-in-out'});
 }
 
-export function kastBanan(banan: SVGUseElement) {
+export function kastApensJulegave(gave: SVGUseElement) {
     if (redusertBevegelse()) return;
-    for (const animasjon of banan.getAnimations()) animasjon.cancel();
-    const kast = banan.animate([
+    for (const animasjon of gave.getAnimations()) animasjon.cancel();
+    const kast = gave.animate([
         {transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0},
         {transform: 'translate(65px, -95px) rotate(150deg)', opacity: 1, offset: .4},
         {transform: 'translate(160px, 30px) rotate(330deg)', opacity: 0, offset: .85},
@@ -166,7 +166,7 @@ export function kastBanan(banan: SVGUseElement) {
         {transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 1}
     ], {duration: 1200, easing: 'linear'});
     kast.onfinish = () => {
-        if (banan.isConnected) spisBanan(banan);
+        if (gave.isConnected) vuggJulegave(gave);
     };
 }
 

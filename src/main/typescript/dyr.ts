@@ -1,5 +1,5 @@
 import {nesteRickrollSteg, RICKROLL_KODE, erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
-import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastBanan, kastJulegave, kastMedHodet, loftSnabel, snapp, spisBanan, spytt, viftMedHalen} from './dyranimasjon.js';
+import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastApensJulegave, kastJulegave, kastMedHodet, loftSnabel, snapp, spytt, viftMedHalen, vuggJulegave} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
     document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -12,7 +12,7 @@ document.body.append(lag);
 
 let gorillaer: { posisjon: Posisjon; bilde: HTMLImageElement; gave: SVGUseElement }[] = [];
 let elefanter: { posisjon: Posisjon; snabel: SVGUseElement }[] = [];
-let aper: { posisjon: Posisjon; banan: SVGUseElement }[] = [];
+let aper: { posisjon: Posisjon; gave: SVGUseElement }[] = [];
 let lover: { posisjon: Posisjon; hale: SVGUseElement }[] = [];
 let sjiraffer: { posisjon: Posisjon; hals: SVGUseElement }[] = [];
 let flodhester: { posisjon: Posisjon; munn: SVGUseElement; kjeve: SVGUseElement }[] = [];
@@ -95,13 +95,15 @@ function plasserDyr() {
         svg.style.cssText = `position:absolute;left:${posisjon.x}px;top:${posisjon.y}px;overflow:visible`;
         const kropp = svgElement('use');
         kropp.setAttribute('href', '/images/wildlife.svg#monkey');
-        const banan = svgElement('use');
-        banan.setAttribute('href', '/images/wildlife.svg#monkey-banana');
-        banan.style.cssText = 'transform-box:view-box;transform-origin:66px 44px';
-        svg.append(kropp, banan);
+        const gave = svgElement('use');
+        gave.setAttribute('href', '/images/gorilla.svg#christmas-present');
+        gave.setAttribute('x', '6');
+        gave.setAttribute('y', '2');
+        gave.style.cssText = 'transform-box:view-box;transform-origin:66px 44px';
+        svg.append(kropp, gave);
         lag.append(svg);
-        spisBanan(banan);
-        return {posisjon, banan};
+        vuggJulegave(gave);
+        return {posisjon, gave};
     });
     lover = lovePosisjoner(bredde, hoyde).map(posisjon => {
         const svg = svgElement('svg');
@@ -298,8 +300,8 @@ document.addEventListener('mousemove', hendelse => {
     }
     paaElefant = elefantTreff;
 
-    const apeTreff = !dekket ? ape?.banan : undefined;
-    if (apeTreff && apeTreff !== sisteApe) kastBanan(apeTreff);
+    const apeTreff = !dekket ? ape?.gave : undefined;
+    if (apeTreff && apeTreff !== sisteApe) kastApensJulegave(apeTreff);
     sisteApe = apeTreff;
 
     const sjiraffTreff = !dekket ? sjiraff : undefined;

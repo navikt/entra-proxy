@@ -75,6 +75,44 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
 }
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    test(`Monkey throws a Christmas present with ${reducedMotion} motion preference`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion});
+        await app.open('404');
+        await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
+        const viewport = app.page.viewportSize();
+        if (!viewport) throw new Error('Missing viewport size');
+        for (const monkey of await app.page.locator('use[href="/images/wildlife.svg#monkey"]').all()) {
+            const box = await monkey.boundingBox();
+            if (!box || box.x < 0 || box.y < 0
+                || box.x + box.width > viewport.width || box.y + box.height > viewport.height) continue;
+            const gift = monkey.locator('..').locator('use[href="/images/gorilla.svg#christmas-present"]');
+            await expect(gift).toHaveCount(1);
+            expect(await gift.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(0);
+            await app.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+            await expect.poll(() => gift.evaluate(element => element.getAnimations().length))
+                .toBe(reducedMotion === 'reduce' ? 0 : 1);
+            if (reducedMotion === 'no-preference') {
+                const iterations = await gift.evaluate(element => {
+                    const animation = element.getAnimations()[0];
+                    if (!animation?.effect) throw new Error('Missing present animation');
+                    animation.pause();
+                    animation.currentTime = 480;
+                    return animation.effect.getTiming().iterations;
+                });
+                expect(iterations).toBe(1);
+                await expect(gift).toHaveCSS('opacity', '1');
+                expect(await gift.evaluate(element => element.getBoundingClientRect().y)).toBeLessThan(box.y);
+                await gift.evaluate(element => element.getAnimations()[0].finish());
+                await expect.poll(() => gift.evaluate(
+                    element => element.getAnimations()[0]?.effect?.getTiming().iterations
+                )).toBe(Infinity);
+            }
+            await expect(gift).toHaveCSS('opacity', '1');
+            return;
+        }
+        throw new Error('No visible monkey');
+    });
+
     test(`Gorilla throws a Christmas present while jumping with ${reducedMotion} motion preference`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');

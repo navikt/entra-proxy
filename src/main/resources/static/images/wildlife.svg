@@ -23,12 +23,6 @@
             <circle cx="66" cy="44" r="6" fill="#dbb58a"/>
             <use href="#santa-hat" transform="translate(49 6) scale(1.1)"/>
         </g>
-        <g id="monkey-banana">
-            <path d="M62 36Q77 50 87 30Q88 54 72 55Q61 52 62 36Z" fill="#f3ce45" stroke="#b48b28" stroke-width="1.5"/>
-            <path d="M62 36 61 24 65 21 69 37Z" fill="#fff0bc"/>
-            <path d="M64 37 54 43 58 34M67 37 77 42 73 33" fill="#f3ce45" stroke="#b48b28" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="m85 31 2-4" stroke="#675032" stroke-width="3" stroke-linecap="round"/>
-        </g>
         <g id="lion">
             <g fill="#d8a34e">
                 <ellipse cx="-15" cy="30" rx="60" ry="32"/>

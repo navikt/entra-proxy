@@ -19,7 +19,7 @@ let flodhester: { posisjon: Posisjon; munn: SVGUseElement; kjeve: SVGUseElement 
 let kamler: { posisjon: Posisjon; hode: SVGUseElement; spytt: SVGCircleElement }[] = [];
 let krokodiller: { posisjon: Posisjon; kjeve: SVGUseElement }[] = [];
 let sebraer: { posisjon: Posisjon; hode: SVGUseElement }[] = [];
-let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[]; stjerne: SVGUseElement }[] = [];
+let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[]; stjerne: SVGUseElement; gave: SVGUseElement }[] = [];
 let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement; nese: SVGUseElement }[] = [];
 
 // Løven står i 131,87 i flisen, rotert -8 grader og skalert 0,78; halen sitter fast i kroppen i 55,40 (lokale koordinater)
@@ -234,9 +234,11 @@ function plasserDyr() {
         const stjerne = svgElement('use');
         stjerne.setAttribute('href', '/images/wildlife.svg#christmas-star');
         stjerne.style.cssText = 'opacity:0;filter:brightness(1.8) drop-shadow(0 0 10px #ffe58a)';
-        svg.append(...julekuler, stjerne);
+        const gave = svgElement('use');
+        gave.setAttribute('href', '/images/wildlife.svg#christmas-red-present');
+        svg.append(...julekuler, stjerne, gave);
         lag.append(svg);
-        return {posisjon, julekuler, stjerne};
+        return {posisjon, julekuler, stjerne, gave};
     });
 }
 
@@ -350,7 +352,7 @@ document.addEventListener('mousemove', hendelse => {
 
 document.addEventListener('click', hendelse => {
     if (erDekket(hendelse.target instanceof Element ? hendelse.target : null)) return;
-    const gaver = [...gorillaer, ...aper];
+    const gaver = [...gorillaer, ...aper, ...juletraer];
     const treff = gaver.some(({gave}) => {
         if (getComputedStyle(gave).opacity === '0') return false;
         const boks = gave.getBoundingClientRect();

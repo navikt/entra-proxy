@@ -75,8 +75,8 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
 }
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-    for (const dyr of ['ape', 'gorilla'] as const) {
-        test(`klikk på ${dyr}ns julegave åpner Rickroll med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
+    for (const dyr of ['ape', 'gorilla', 'juletre'] as const) {
+        test(`klikk på rød julegave ved ${dyr} åpner Rickroll med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
             await app.page.emulateMedia({reducedMotion});
             await app.open('404');
             await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
@@ -88,9 +88,11 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
             });
             await app.page.keyboard.type('ng');
             await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
-            const gaver = dyr === 'ape'
-                ? app.page.locator('use[href="/images/wildlife.svg#monkey"] + use')
-                : app.page.locator('img[src="/images/gorilla.svg"] + svg use');
+            const gaver = app.page.locator({
+                ape: 'use[href="/images/wildlife.svg#monkey"] + use',
+                gorilla: 'img[src="/images/gorilla.svg"] + svg use',
+                juletre: 'use[href="/images/wildlife.svg#christmas-red-present"]'
+            }[dyr]);
             const viewport = app.page.viewportSize();
             if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
             for (const gave of await gaver.all()) {
@@ -116,6 +118,10 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                     || box.x + box.width > viewport.width || box.y + box.height > viewport.height) continue;
                 const x = box.x + box.width / 2;
                 const y = box.y + box.height / 2;
+                if (dyr === 'juletre') {
+                    await app.page.mouse.click(box.x + box.width * 92 / 42, y);
+                    await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+                }
                 await app.page.mouse.click(x, y);
                 if (dyr === 'gorilla' && reducedMotion === 'reduce') {
                     await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');

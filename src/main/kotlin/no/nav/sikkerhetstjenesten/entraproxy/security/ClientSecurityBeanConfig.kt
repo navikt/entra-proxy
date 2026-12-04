@@ -1,5 +1,6 @@
 package no.nav.sikkerhetstjenesten.entraproxy.security
 
+import io.micrometer.observation.ObservationRegistry
 import no.nav.sikkerhetstjenesten.entraproxy.graph.client.EntraGraphClient.Companion.GRAPH
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.annotation.Bean
@@ -21,6 +22,14 @@ import no.nav.sikkerhetstjenesten.felles.rest.DefaultRestErrorHandler.Companion.
 import no.nav.sikkerhetstjenesten.felles.rest.HttpStandardClientInterceptors
 import no.nav.sikkerhetstjenesten.felles.rest.headerAddingRequestInterceptor
 import no.nav.sikkerhetstjenesten.felles.utils.extensions.DomainExtensions.maskFnr
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
+import org.springframework.boot.http.client.HttpClientSettings
+import org.springframework.security.oauth2.client.endpoint.OAuth2AccessTokenResponseClient
+import org.springframework.security.oauth2.client.endpoint.OAuth2ClientCredentialsGrantRequest
+import org.springframework.security.oauth2.client.endpoint.RestClientClientCredentialsTokenResponseClient
+import org.springframework.security.oauth2.client.http.OAuth2ErrorResponseErrorHandler
+import org.springframework.security.oauth2.core.http.converter.OAuth2AccessTokenResponseHttpMessageConverter
+import org.springframework.web.client.RestClient
 import org.zalando.logbook.HeaderFilter.merge
 import org.zalando.logbook.core.HeaderFilters.defaultValue
 
@@ -65,22 +74,43 @@ class ClientSecurityBeanConfig(private val logbookInterceptor: ObjectProvider<Lo
             })
 
     @Bean
-    fun authorizedClientManager(
+    fun clientCredentialsTokenResponseClient(
+        factoryBuilder: ClientHttpRequestFactoryBuilder<*>,
+        settings: HttpClientSettings,
+        observationRegistry: ObservationRegistry) = RestClientClientCredentialsTokenResponseClient().apply {
+        val errorHandler = OAuth2ErrorResponseErrorHandler()
+        setRestClient(
+            RestClient.builder()
+                .requestFactory(factoryBuilder.build(settings))
+                .observationRegistry(observationRegistry)
+                .requestInterceptors { interceptors ->
+                    logbookInterceptor.ifAvailable { interceptors.add(it) }
+                }
+                .configureMessageConverters {
+                    it.addCustomConverter(OAuth2AccessTokenResponseHttpMessageConverter())
+                }
+                .defaultStatusHandler(HttpStatusCode::isError) { request, response ->
+                    errorHandler.handleError(request.uri, request.method, response)
+                }
+                .build()
+        )
+    }
+    @Bean
+    fun oauth2AuthorizedClientManager(
         repo: ClientRegistrationRepository,
         service: OAuth2AuthorizedClientService,
         successHandler: OAuth2AuthorizationSuccessHandler,
-        failureHandler: OAuth2AuthorizationFailureHandler) =
-        AuthorizedClientServiceOAuth2AuthorizedClientManager(
-            repo, service).apply {
-            setAuthorizedClientProvider(
-                OAuth2AuthorizedClientProviderBuilder.builder()
-                    .authorizationCode()
-                    .refreshToken()
-                    .clientCredentials()
-                    .build())
-            setAuthorizationSuccessHandler(successHandler)
-            setAuthorizationFailureHandler(failureHandler)
-        }
+        failureHandler: OAuth2AuthorizationFailureHandler,
+        tokenClient: OAuth2AccessTokenResponseClient<OAuth2ClientCredentialsGrantRequest>
+    ) = AuthorizedClientServiceOAuth2AuthorizedClientManager(repo, service).apply {
+        setAuthorizedClientProvider(
+            OAuth2AuthorizedClientProviderBuilder.builder()
+                .clientCredentials { it.accessTokenResponseClient(tokenClient) }
+                .build()
+        )
+        setAuthorizationSuccessHandler(successHandler)
+        setAuthorizationFailureHandler(failureHandler)
+    }
 
     companion object {
         val HEADER_CONSISTENCY_LEVEL = "ConsistencyLevel" to "eventual"

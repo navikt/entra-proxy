@@ -350,8 +350,37 @@ document.addEventListener('mousemove', hendelse => {
     sisteJuletre = juletreTreff;
 });
 
+let rickrollDialog: HTMLDialogElement | undefined;
+
+function visRickroll() {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('aria-label', 'Rickroll');
+    dialog.style.cssText = 'width:800px;max-width:calc(100vw - 2rem);max-height:calc(100dvh - 2rem);box-sizing:border-box;padding:1rem;border:0;border-radius:8px;background:#111;color:white';
+    const lukk = document.createElement('button');
+    lukk.type = 'button';
+    lukk.textContent = 'Lukk video';
+    lukk.autofocus = true;
+    lukk.style.cssText = 'display:block;margin:0 0 1rem auto;padding:.5rem 1rem;cursor:pointer';
+    lukk.addEventListener('click', () => dialog.close());
+    const video = document.createElement('iframe');
+    video.title = 'Rick Astley - Never Gonna Give You Up';
+    video.src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0';
+    video.allow = 'autoplay; encrypted-media; fullscreen';
+    video.allowFullscreen = true;
+    video.referrerPolicy = 'strict-origin-when-cross-origin';
+    video.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;border:0';
+    dialog.append(lukk, video);
+    dialog.addEventListener('close', () => {
+        dialog.remove();
+        rickrollDialog = undefined;
+    });
+    document.body.append(dialog);
+    rickrollDialog = dialog;
+    dialog.showModal();
+}
+
 document.addEventListener('click', hendelse => {
-    if (erDekket(hendelse.target instanceof Element ? hendelse.target : null)) return;
+    if (rickrollDialog?.open || erDekket(hendelse.target instanceof Element ? hendelse.target : null)) return;
     const gaver = [...gorillaer, ...aper, ...juletraer];
     const treff = gaver.some(({gave}) => {
         if (getComputedStyle(gave).opacity === '0') return false;
@@ -359,7 +388,5 @@ document.addEventListener('click', hendelse => {
         return hendelse.clientX >= boks.left && hendelse.clientX <= boks.right
             && hendelse.clientY >= boks.top && hendelse.clientY <= boks.bottom;
     });
-    if (treff) {
-        window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener,noreferrer');
-    }
+    if (treff) visRickroll();
 });

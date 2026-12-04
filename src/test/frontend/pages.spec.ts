@@ -81,13 +81,13 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
             await app.open('404');
             await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
             await app.page.evaluate(() => {
-                window.open = (url, target, features) => {
-                    document.body.dataset.rickroll = JSON.stringify([url, target, features]);
-                    return null;
+                window.open = () => {
+                    throw new Error('Rickroll skal ikke åpne et nytt vindu');
                 };
             });
+            const dialog = app.page.getByRole('dialog', {name: 'Rickroll'});
             await app.page.keyboard.type('ng');
-            await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+            await expect(dialog).toHaveCount(0);
             const gaver = app.page.locator({
                 ape: 'use[href="/images/wildlife.svg#monkey"] + use',
                 gorilla: 'img[src="/images/gorilla.svg"] + svg use',
@@ -120,24 +120,38 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
                 const y = box.y + box.height / 2;
                 if (dyr === 'juletre') {
                     await app.page.mouse.click(box.x + box.width * 92 / 42, y);
-                    await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+                    await expect(dialog).toHaveCount(0);
                 }
                 await app.page.mouse.click(x, y);
                 if (dyr === 'gorilla' && reducedMotion === 'reduce') {
-                    await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+                    await expect(dialog).toHaveCount(0);
                     return;
                 }
-                await expect(app.page.locator('body')).toHaveAttribute('data-rickroll', JSON.stringify([
-                    'https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener,noreferrer'
-                ]));
+                const video = dialog.locator('iframe');
+                for (const lukkemetode of ['knapp', 'Escape']) {
+                    await expect(dialog).toBeVisible();
+                    await expect(video).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0');
+                    await expect(video).toHaveAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+                    await expect(video).toHaveAttribute('title', 'Rick Astley - Never Gonna Give You Up');
+                    await expect(video).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                    const lukk = dialog.getByRole('button', {name: 'Lukk video'});
+                    await expect(lukk).toBeFocused();
+                    if (lukkemetode === 'knapp') {
+                        await lukk.click();
+                    } else {
+                        await app.page.keyboard.press('Escape');
+                    }
+                    await expect(dialog).toHaveCount(0);
+                    await expect(app.page.locator('iframe')).toHaveCount(0);
+                    if (lukkemetode === 'knapp') await app.page.mouse.click(x, y);
+                }
                 await app.page.evaluate(({x, y}) => {
-                    delete document.body.dataset.rickroll;
                     const dekke = document.createElement('div');
                     dekke.style.cssText = `position:fixed;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;background:white`;
                     document.body.append(dekke);
                 }, {x, y});
                 await app.page.mouse.click(x, y);
-                await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+                await expect(dialog).toHaveCount(0);
                 return;
             }
             throw new Error('Ingen synlig julegave');

@@ -1,4 +1,4 @@
-import {nesteRickrollSteg, RICKROLL_KODE, erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
+import {erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
 import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastApensJulegave, kastJulegave, kastMedHodet, loftSnabel, snapp, spytt, viftMedHalen, vuggJulegave} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
@@ -348,15 +348,16 @@ document.addEventListener('mousemove', hendelse => {
     sisteJuletre = juletreTreff;
 });
 
-const erSkjemafelt = (element: EventTarget | null) =>
-    element instanceof HTMLElement && (element.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(element.tagName));
-
-let rickrollSteg = 0;
-document.addEventListener('keydown', hendelse => {
-    if (hendelse.ctrlKey || hendelse.metaKey || hendelse.altKey || erSkjemafelt(hendelse.target)) return;
-    rickrollSteg = nesteRickrollSteg(rickrollSteg, hendelse.key);
-    if (rickrollSteg === RICKROLL_KODE.length) {
-        rickrollSteg = 0;
+document.addEventListener('click', hendelse => {
+    if (erDekket(hendelse.target instanceof Element ? hendelse.target : null)) return;
+    const gaver = [...gorillaer, ...aper];
+    const treff = gaver.some(({gave}) => {
+        if (getComputedStyle(gave).opacity === '0') return false;
+        const boks = gave.getBoundingClientRect();
+        return hendelse.clientX >= boks.left && hendelse.clientX <= boks.right
+            && hendelse.clientY >= boks.top && hendelse.clientY <= boks.bottom;
+    });
+    if (treff) {
         window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener,noreferrer');
     }
 });

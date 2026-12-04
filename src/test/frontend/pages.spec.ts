@@ -75,6 +75,69 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
 }
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+    for (const dyr of ['ape', 'gorilla'] as const) {
+        test(`klikk på ${dyr}ns julegave åpner Rickroll med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
+            await app.page.emulateMedia({reducedMotion});
+            await app.open('404');
+            await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
+            await app.page.evaluate(() => {
+                window.open = (url, target, features) => {
+                    document.body.dataset.rickroll = JSON.stringify([url, target, features]);
+                    return null;
+                };
+            });
+            await app.page.keyboard.type('ng');
+            await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+            const gaver = dyr === 'ape'
+                ? app.page.locator('use[href="/images/wildlife.svg#monkey"] + use')
+                : app.page.locator('img[src="/images/gorilla.svg"] + svg use');
+            const viewport = app.page.viewportSize();
+            if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
+            for (const gave of await gaver.all()) {
+                await gave.evaluate((element, reducedMotion) => {
+                    for (const animation of element.getAnimations()) animation.pause();
+                    if (reducedMotion === 'no-preference') {
+                        const svg = element instanceof SVGElement ? element.ownerSVGElement : null;
+                        if (!svg) throw new Error('Mangler SVG');
+                        const box = svg.getBoundingClientRect();
+                        document.body.dispatchEvent(new MouseEvent('mousemove', {
+                            bubbles: true,
+                            clientX: box.x + box.width / 2,
+                            clientY: box.y + box.height / 2
+                        }));
+                        for (const animation of element.getAnimations()) {
+                            animation.pause();
+                            animation.currentTime = 480;
+                        }
+                    }
+                }, reducedMotion);
+                const box = await gave.boundingBox();
+                if (!box || box.x < 0 || box.y < 0
+                    || box.x + box.width > viewport.width || box.y + box.height > viewport.height) continue;
+                const x = box.x + box.width / 2;
+                const y = box.y + box.height / 2;
+                await app.page.mouse.click(x, y);
+                if (dyr === 'gorilla' && reducedMotion === 'reduce') {
+                    await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+                    return;
+                }
+                await expect(app.page.locator('body')).toHaveAttribute('data-rickroll', JSON.stringify([
+                    'https://www.youtube.com/watch?v=dQw4w9WgXcQ', '_blank', 'noopener,noreferrer'
+                ]));
+                await app.page.evaluate(({x, y}) => {
+                    delete document.body.dataset.rickroll;
+                    const dekke = document.createElement('div');
+                    dekke.style.cssText = `position:fixed;left:${x - 20}px;top:${y - 20}px;width:40px;height:40px;background:white`;
+                    document.body.append(dekke);
+                }, {x, y});
+                await app.page.mouse.click(x, y);
+                await expect(app.page.locator('body')).not.toHaveAttribute('data-rickroll');
+                return;
+            }
+            throw new Error('Ingen synlig julegave');
+        });
+    }
+
     test(`apen kaster en julegave med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion});
         await app.open('404');

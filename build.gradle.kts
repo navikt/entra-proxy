@@ -55,6 +55,14 @@ configurations.named("detekt") {
 }
 
 tasks.withType<Detekt>().configureEach {
+    jvmTarget.set("26")
+    reports {
+        markdown.required = false
+        sarif.required = true
+    }
+}
+
+tasks.withType<Detekt>().configureEach {
     reports {
         markdown.required = false
         sarif.required = true

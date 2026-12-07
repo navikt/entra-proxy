@@ -13,6 +13,11 @@
   },
   "inbound": [
     {
+      "name": "tisju",
+      "namespace":  "tisju",
+      "cluster": "dev-gcp"
+    },
+    {
       "name": "tiltakspenger-saksbehandling-api",
       "namespace":  "tpts",
       "cluster": "dev-gcp"

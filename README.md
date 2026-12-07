@@ -1,5 +1,5 @@
 # Entra-proxy
-
+12121211111
 Spring Boot-tjeneste som gir Nav-applikasjoner tilgang til ansattdata fra Entra ID, NORG og NOM.
 
 Tjenesten henter ut:

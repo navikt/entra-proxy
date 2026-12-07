@@ -19,7 +19,7 @@ buildscript {
 }
 
 val javaVersion = JavaLanguageVersion.of(27)
-val jvmTargetVersion = 26
+val jvmTargetVersion = 27
 
 group = "no.nav.sikkerhetstjenesten.entraproxy"
 version = "1.0.1"

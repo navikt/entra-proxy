@@ -1,7 +1,7 @@
 package no.nav.sikkerhetstjenesten.entraproxy.tilgang
 
 import no.nav.sikkerhetstjenesten.entraproxy.felles.PageNotFoundHandler
-import no.nav.sikkerhetstjenesten.entraproxy.felles.SiderPaaRotConfig
+import no.nav.sikkerhetstjenesten.entraproxy.felles.RootPagesConfigurer
 import no.nav.sikkerhetstjenesten.entraproxy.graph.exceptions.EntraExceptionHandler
 import no.nav.sikkerhetstjenesten.entraproxy.security.ApiAuthenticationEntryPoint
 import no.nav.sikkerhetstjenesten.entraproxy.security.ApiAuthorityAndRoleAddingJwtAuthenticationConverter
@@ -28,7 +28,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
     CacheController::class,
     EntraExceptionHandler::class,
     PageNotFoundHandler::class,
-    SiderPaaRotConfig::class,
+    RootPagesConfigurer::class,
     ApiAuthorityAndRoleAddingJwtAuthenticationConverter::class,
     ApiAuthenticationEntryPoint::class,
     ApiSecurityBeanConfig::class,

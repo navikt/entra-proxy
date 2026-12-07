@@ -5,7 +5,7 @@ import org.springframework.web.servlet.config.annotation.ViewControllerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 @Configuration
-class SiderPaaRotConfig : WebMvcConfigurer {
+class RootPagesConfigurer : WebMvcConfigurer {
 
     override fun addViewControllers(registry: ViewControllerRegistry) {
         SIDER.forEach { side ->

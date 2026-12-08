@@ -20,7 +20,7 @@ import org.zalando.logbook.spring.LogbookClientHttpRequestInterceptor
 import org.zalando.logbook.core.HeaderFilters.eachHeader
 import no.nav.sikkerhetstjenesten.felles.rest.DefaultRestErrorHandler.Companion.IDENTIFIKATOR
 import no.nav.sikkerhetstjenesten.felles.rest.HttpStandardClientInterceptors
-import no.nav.sikkerhetstjenesten.felles.rest.headerAddingRequestInterceptor
+import no.nav.sikkerhetstjenesten.felles.rest.RestHeaderAddingRequestInterceptor
 import no.nav.sikkerhetstjenesten.felles.utils.extensions.DomainExtensions.maskFnr
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder
 import org.springframework.boot.http.client.HttpClientSettings
@@ -48,7 +48,7 @@ class ClientSecurityBeanConfig(private val logbookInterceptor: ObjectProvider<Lo
                 builder.requestInterceptors {
                     interceptors.configure(it)
                     if (group.name() == GRAPH) {
-                        it.add(headerAddingRequestInterceptor(HEADER_CONSISTENCY_LEVEL))
+                        it.add(RestHeaderAddingRequestInterceptor(HEADER_CONSISTENCY_LEVEL))
                     }
                     builder.requestInterceptors { interceptors ->
                         logbookInterceptor.ifAvailable { interceptor ->

@@ -7,23 +7,13 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget.Companion.fromTarget
 import org.springframework.boot.gradle.plugin.SpringBootPlugin.BOOT_JAR_TASK_NAME
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
-buildscript {
-    repositories {
-        mavenCentral()
-    }
-    dependencies {
-        constraints {
-            classpath("com.google.guava:guava:${providers.gradleProperty("guavaVersion").get()}")
-        }
-    }
-}
-
 val javaVersion = JavaLanguageVersion.of(27)
-val jvmTargetVersion = 27
+val jvmTargetVersion = javaVersion.asInt()
 
 group = "no.nav.sikkerhetstjenesten.entraproxy"
 version = "1.0.1"
-extra["jackson-2-bom.version"] = providers.gradleProperty("jackson2Version").get()
+extra["graphql-java.version"] = "26.2"
+extra["jackson-2-bom.version"] = "2.22.4"
 extra["logback.version"] = "1.6.7"
 
 plugins {
@@ -56,13 +46,6 @@ configurations.named("detekt") {
 
 tasks.withType<Detekt>().configureEach {
     jvmTarget.set("26")
-    reports {
-        markdown.required = false
-        sarif.required = true
-    }
-}
-
-tasks.withType<Detekt>().configureEach {
     reports {
         markdown.required = false
         sarif.required = true
@@ -130,15 +113,14 @@ repositories {
 
 
 configurations.configureEach {
-    resolutionStrategy {
-        failOnNonReproducibleResolution()
-    }
     exclude("org.springframework.boot", "spring-boot-starter-tomcat")
 }
 
 dependencies {
     constraints {
-        implementation("com.google.guava:guava:${providers.gradleProperty("guavaVersion").get()}")
+        implementation("com.google.guava:guava:33.8.0-jre") {
+            because("Upgrade Guava pulled in by kafka-avro-serializer")
+        }
     }
 
     implementation(libs.boot.conditionals)

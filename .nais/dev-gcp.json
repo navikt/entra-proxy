@@ -13,6 +13,16 @@
   },
   "inbound": [
     {
+      "name": "bidrag-tilgangskontroll",
+      "namespace":  "bidrag",
+      "cluster": "dev-gcp"
+    },
+    {
+      "name": "bidrag-tilgangskontroll-feature",
+      "namespace":  "bidrag",
+      "cluster": "dev-gcp"
+    },
+    {
       "name": "tisju",
       "namespace":  "tisju",
       "cluster": "dev-gcp"

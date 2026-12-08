@@ -12,6 +12,11 @@
   },
   "inbound": [
     {
+      "name": "bidrag-tilgangskontroll",
+      "namespace":  "bidrag",
+      "cluster": "prod-gcp"
+    },
+    {
       "name": "tisju",
       "namespace":  "tisju",
       "cluster": "prod-gcp"

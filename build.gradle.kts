@@ -1,22 +1,11 @@
 import com.github.gradle.node.npm.task.NpmInstallTask
+import com.github.gradle.node.npm.task.NpmTask
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.plugin.getSupportedKotlinVersion
-import org.gradle.api.JavaVersion.toVersion
 import org.gradle.language.base.plugins.LifecycleBasePlugin.CHECK_TASK_NAME
 import org.gradle.testing.jacoco.tasks.JacocoReport
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget.Companion.fromTarget
 import org.springframework.boot.gradle.plugin.SpringBootPlugin.BOOT_JAR_TASK_NAME
 import org.springframework.boot.gradle.tasks.bundling.BootJar
-import com.github.gradle.node.npm.task.NpmTask
-
-val javaVersion = JavaLanguageVersion.of(27)
-val jvmTargetVersion = javaVersion.asInt()
-
-group = "no.nav.sikkerhetstjenesten.entraproxy"
-version = "1.0.1"
-extra["graphql-java.version"] = "26.2"
-extra["jackson-2-bom.version"] = "2.22.4"
-extra["logback.version"] = "1.6.7"
 
 plugins {
     jacoco
@@ -31,81 +20,14 @@ plugins {
     alias(libs.plugins.node)
 }
 
-detekt {
-    buildUponDefaultConfig = true
-    ignoreFailures = true
-    config.setFrom(file("config/detekt/detekt.yml"))
-    baseline = file(if (providers.gradleProperty("detektUtenBaseline").isPresent)
-        "build/ingen-baseline.xml" else "detekt-baseline.xml")
-}
+val javaVersion = JavaLanguageVersion.of(27)
+val jvmTargetVersion = javaVersion.asInt()
 
-configurations.named("detekt") {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "org.jetbrains.kotlin") {
-            useVersion(getSupportedKotlinVersion())
-        }
-    }
-}
-
-tasks.withType<Detekt>().configureEach {
-    jvmTarget.set("26")
-    reports {
-        markdown.required = false
-        sarif.required = true
-    }
-}
-
-java {
-    sourceCompatibility = toVersion(jvmTargetVersion)
-    targetCompatibility = toVersion(jvmTargetVersion)
-
-    toolchain {
-        languageVersion.set(javaVersion)
-    }
-}
-
-tasks.named<JacocoReport>("jacocoTestReport") {
-    dependsOn(tasks.test)
-    classDirectories.setFrom(
-        sourceSets.main.map {
-            it.output.classesDirs.asFileTree.matching {
-                exclude("**/tilgang/*Swagger*.class", "**/tilgang/dev/*.class")
-            }
-        }
-    )
-    reports {
-        xml.required = true
-        html.required = true
-        csv.required = false
-    }
-}
-
-springBoot {
-    mainClass.set("no.nav.sikkerhetstjenesten.entraproxy.EntraProxyApplicationKt")
-    buildInfo {
-        properties {
-            val javaMetadata = javaToolchains.launcherFor(java.toolchain).get().metadata
-            additional = mapOf(
-                "kotlin.version" to libs.versions.kotlin.get(),
-                "jdk.version" to javaMetadata.languageVersion.asInt().toString(),
-                "jdk.vendor" to javaMetadata.vendor,
-                "spring-boot.version" to libs.versions.spring.boot.get(),
-            )
-        }
-    }
-}
-
-gitProperties {
-    keys = listOf(
-        "git.branch",
-        "git.commit.id",
-        "git.commit.id.abbrev",
-        "git.commit.time",
-        "git.dirty",
-        "git.build.version",
-    )
-    dateFormat = "yyyy-MM-dd'T'HH:mm:ssXXX"
-}
+group = "no.nav.sikkerhetstjenesten.entraproxy"
+version = "1.0.1"
+extra["graphql-java.version"] = "26.2"
+extra["jackson-2-bom.version"] = "2.22.4"
+extra["logback.version"] = "1.6.7"
 
 repositories {
     mavenCentral()
@@ -114,9 +36,18 @@ repositories {
     }
 }
 
-
 configurations.configureEach {
     exclude("org.springframework.boot", "spring-boot-starter-tomcat")
+}
+
+dependencyManagement {
+    imports {
+        mavenBom(
+            "io.opentelemetry.instrumentation:" +
+                "opentelemetry-instrumentation-bom-alpha:" +
+                "${libs.versions.opentelemetry.get()}-alpha"
+        )
+    }
 }
 
 dependencies {
@@ -157,13 +88,30 @@ dependencies {
     testImplementation(libs.springmockk)
 }
 
-dependencyManagement {
-    imports {
-        mavenBom(
-            "io.opentelemetry.instrumentation:" +
-                "opentelemetry-instrumentation-bom-alpha:" +
-                "${libs.versions.opentelemetry.get()}-alpha"
-        )
+java {
+    toolchain {
+        languageVersion.set(javaVersion)
+    }
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xjsr305=strict")
+    }
+}
+
+springBoot {
+    mainClass.set("no.nav.sikkerhetstjenesten.entraproxy.EntraProxyApplicationKt")
+    buildInfo {
+        properties {
+            val javaMetadata = javaToolchains.launcherFor(java.toolchain).get().metadata
+            additional = mapOf(
+                "kotlin.version" to libs.versions.kotlin.get(),
+                "jdk.version" to javaMetadata.languageVersion.asInt().toString(),
+                "jdk.vendor" to javaMetadata.vendor,
+                "spring-boot.version" to libs.versions.spring.boot.get(),
+            )
+        }
     }
 }
 
@@ -171,23 +119,35 @@ tasks.named<BootJar>(BOOT_JAR_TASK_NAME) {
     archiveFileName = "app.jar"
 }
 
-val compileTypeScript = tasks.register<NpmTask>("compileTypeScript") {
-    group = "build"
-    description = "Type-checks and bundles the frontend"
-    dependsOn(tasks.named("npmInstall"))
-    npmCommand.set(listOf("run", "build"))
-
-    inputs.files("package.json", "package-lock.json", "tsconfig.json")
-    inputs.dir("src/main/typescript")
-    outputs.dir(layout.buildDirectory.dir("generated/frontend"))
+gitProperties {
+    keys = listOf(
+        "git.branch",
+        "git.commit.id",
+        "git.commit.id.abbrev",
+        "git.commit.time",
+        "git.dirty",
+        "git.build.version",
+    )
+    dateFormat = "yyyy-MM-dd'T'HH:mm:ssXXX"
 }
 
 node {
     npmInstallCommand.set("ci")
 }
 
-tasks.named<NpmTask>("npmInstall") {
+tasks.named<NpmInstallTask>("npmInstall") {
     args.set(listOf("--no-audit", "--no-fund"))
+}
+
+val compileTypeScript = tasks.register<NpmTask>("compileTypeScript") {
+    group = "build"
+    description = "Type-checks and bundles the frontend"
+    dependsOn(tasks.named<NpmInstallTask>("npmInstall"))
+    npmCommand.set(listOf("run", "build"))
+
+    inputs.files("package.json", "package-lock.json", "tsconfig.json")
+    inputs.dir("src/main/typescript")
+    outputs.dir(layout.buildDirectory.dir("generated/frontend"))
 }
 
 val frontendLint = tasks.register<NpmTask>("frontendLint") {
@@ -209,10 +169,6 @@ tasks.processResources {
     from(layout.buildDirectory.dir("generated/frontend"))
 }
 
-tasks.named(CHECK_TASK_NAME) {
-    dependsOn(frontendLint, frontendTest)
-}
-
 tasks.withType<Test>().configureEach {
     jvmArgs(
         "--add-opens", "java.base/java.util=ALL-UNNAMED",
@@ -232,9 +188,46 @@ tasks.register<Test>("unitTest") {
     exclude("**/ValkeyCacheOperationsTest.class")
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(fromTarget(jvmTargetVersion.toString()))
-        freeCompilerArgs.add("-Xjsr305=strict")
+tasks.named<JacocoReport>("jacocoTestReport") {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(
+        sourceSets.main.map {
+            it.output.classesDirs.asFileTree.matching {
+                exclude("**/tilgang/*Swagger*.class", "**/tilgang/dev/*.class")
+            }
+        }
+    )
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
     }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    ignoreFailures = true
+    config.setFrom(file("config/detekt/detekt.yml"))
+    baseline = file(if (providers.gradleProperty("detektUtenBaseline").isPresent)
+        "build/ingen-baseline.xml" else "detekt-baseline.xml")
+}
+
+configurations.named("detekt") {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin") {
+            useVersion(getSupportedKotlinVersion())
+        }
+    }
+}
+
+tasks.withType<Detekt>().configureEach {
+    jvmTarget.set("26")
+    reports {
+        markdown.required = false
+        sarif.required = true
+    }
+}
+
+tasks.named(CHECK_TASK_NAME) {
+    dependsOn(frontendLint, frontendTest)
 }

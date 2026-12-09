@@ -13,12 +13,14 @@ Beslutningstakere:: Team Sikkerhetstjenesten
 
 Disse behovene er tydelige i dagens kode:
 
-* `EntraController` eksponerer produksjonsendepunkter under `/api/v1`
+* Produksjonskontrollerne i `tilgang` eksponerer endepunkter under `/api/v1`
 * Dev-kontrollerne (`DevNomController`, `DevAnsattController` og `DevGruppeController`) eksponerer egne dev-endepunkter under `/dev`
-* produksjonsendepunktene er beskyttet med `ProtectedRestController` og Azure AD-validering
+* Produksjonsendepunktene under `/api/v1` beskyttes av Spring Security, enten med JWT-validering av Bearer-token fra Entra ID eller med utforskerens innloggede sesjon
+* Enkelte operasjoner har i tillegg eksplisitte OBO-/CC-krav
 * dev-endepunktene er mer åpne, men bare tilgjengelige utenfor prod via `@ConditionalOnNotProd`
 
-Produksjons-API-et håndterer samtidig både OBO- og CC-scenarier, der tokenets innhold avgjør hvilke operasjoner som er tillatt.
+Produksjons-API-et støtter både Bearer-token og utforskerens innloggede sesjon.
+Enkelte operasjoner krever eksplisitt OBO eller client credentials; for disse avgjør tokenets innhold (claims) om kravet er oppfylt.
 
 == Beslutning
 
@@ -28,7 +30,7 @@ Dette betyr:
 
 * produksjons-API-et eksponeres under `/api/v1`
 * dev-endepunkter eksponeres separat og er ikke tilgjengelige i prod
-* tokenkrav og autorisasjonslogikk håndheves i produksjonskontrolleren
+* Autentisering håndheves i sikkerhetskjedene, mens operasjonsspesifikke OBO-/CC-krav uttrykkes med annotasjoner på kontrollermetodene
 * dev-kontrolleren kan prioritere enkel testbarhet og feilsøking uten å påvirke det offentlige API-et
 
 == Hvorfor dette er valgt

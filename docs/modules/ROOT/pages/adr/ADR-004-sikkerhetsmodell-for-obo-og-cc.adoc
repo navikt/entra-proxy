@@ -19,7 +19,9 @@ Disse to kallmønstrene har ulike behov:
 
 Dagens løsning skiller allerede mellom disse modellene i kodebasen:
 
-* `EntraController` ligger bak `ProtectedRestController` og Azure AD-validering
+* Produksjonskontrollerne bruker vanlig `@RestController`; autentisering håndheves av Spring Securitys filterkjeder
+* `ApiSecurityBeanConfig` validerer Bearer-token fra Entra ID som JWT og krever autentisering for `/api/v1`
+* Kall til `/api/v1` uten Bearer-header behandles av `UtforskerSecurityBeanConfig`, som krever innlogget sesjon og eventuell konfigurert utforskergruppe
 * `AuthContext` klassifiserer token som `OBO`, `CCF` eller `UNAUTHENTICATED`
 * OBO identifiseres ved at tokenet inneholder brukerens `oid` og `NAVident`
 * CC identifiseres ved at claim `idtyp` er `app`
@@ -31,7 +33,8 @@ Vi bruker en *tokendrevet sikkerhetsmodell* der OBO og CC behandles som to ekspl
 
 Dette innebærer:
 
-* alle produksjonsendepunkter ligger bak Azure AD-validering
+* Produksjonsendepunktene under `/api/v1` krever autentisering, enten med JWT-validert Bearer-token fra Entra ID eller med utforskerens innloggede sesjon
+* Operasjonsspesifikke krav til tokenmodell håndheves der de er angitt med `@OAuth2RequireOBO` eller `@OAuth2RequireCCF`
 * tokenet avgjør om kall skal behandles som OBO eller CC
 * OBO-endepunkter skal hente ansattkontekst fra tokenet, ikke fra frie inputparametere
 * CC-endepunkter kan ta inn `navIdent` som input når brukstilfellet krever system-til-system-oppslag

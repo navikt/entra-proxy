@@ -36,7 +36,7 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run backend and frontend tests
-        run: ./gradlew test frontendTest --warning-mode all -x npmInstall
+        run: ./gradlew test frontendLint frontendTest --warning-mode all -x npmInstall
 
   dependabot:
     needs: test

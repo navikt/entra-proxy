@@ -9,7 +9,7 @@ kotlin = "2.5.0"
 logbook = "4.2.0"
 logstash = "9.0"
 mock-oauth2-server = "7.0.2"
-mockk = "1.14.13"
+node-gradle = "7.1.0"
 opentelemetry = "2.33.1"
 sikkerhetstjenesten-lib = "1.0.2"
 spring-boot = "4.2.0"
@@ -32,7 +32,6 @@ logbook-spring-boot-starter = { module = "org.zalando:logbook-spring-boot-starte
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash" }
 micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }
 mock-oauth2-server = { module = "no.nav.security:mock-oauth2-server", version.ref = "mock-oauth2-server" }
-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 opentelemetry-logback-mdc = { module = "io.opentelemetry.instrumentation:opentelemetry-logback-mdc-1.0" }
 sikkerhetstjenesten-lib = { module = "no.nav.felles:sikkerhetstjenesten-lib", version.ref = "sikkerhetstjenesten-lib" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
@@ -61,6 +60,7 @@ spring-boot-test = ["spring-boot-starter-webmvc-test", "spring-boot-starter-rest
 testcontainers = ["testcontainers-redis", "spring-boot-testcontainers"]
 
 [plugins]
+node = { id = "com.github.node-gradle.node", version.ref = "node-gradle" }
 cyclonedx = { id = "org.cyclonedx.bom", version.ref = "cyclonedx" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 git-properties = { id = "com.gorylenko.gradle-git-properties", version.ref = "git-properties" }

@@ -21,7 +21,7 @@ jobs:
     uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-gradle-build.yml@31d9c7460c0760122e37b5976aceda104e61460e # 0.0.126
     with:
       team: sikkerhetstjenesten
-      gradle-tasks: detekt test frontendTest jacocoTestReport cyclonedxBom bootJar
+      gradle-tasks: detekt test frontendLint frontendTest jacocoTestReport cyclonedxBom bootJar
       gradle-args: --warning-mode all -PdetektUtenBaseline -x npmInstall
       node: true
       playwright: true

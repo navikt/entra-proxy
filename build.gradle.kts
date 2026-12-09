@@ -6,6 +6,7 @@ import org.gradle.testing.jacoco.tasks.JacocoReport
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget.Companion.fromTarget
 import org.springframework.boot.gradle.plugin.SpringBootPlugin.BOOT_JAR_TASK_NAME
 import org.springframework.boot.gradle.tasks.bundling.BootJar
+import com.github.gradle.node.npm.task.NpmTask
 
 val javaVersion = JavaLanguageVersion.of(27)
 val jvmTargetVersion = javaVersion.asInt()
@@ -26,6 +27,7 @@ plugins {
     alias(libs.plugins.cyclonedx)
     alias(libs.plugins.git.properties)
     alias(libs.plugins.kotest)
+    alias(libs.plugins.node)
 }
 
 detekt {
@@ -149,7 +151,6 @@ dependencies {
     testImplementation(libs.bundles.testcontainers)
     testImplementation(libs.caffeine)
     testImplementation(libs.mock.oauth2.server)
-    testImplementation(libs.mockk)
     testImplementation(libs.spring.boot.starter.data.redis.test)
     testImplementation(libs.spring.security.test)
     testImplementation(libs.springmockk)
@@ -169,27 +170,37 @@ tasks.named<BootJar>(BOOT_JAR_TASK_NAME) {
     archiveFileName = "app.jar"
 }
 
-val npmInstall = tasks.register<Exec>("npmInstall") {
-    description = "Installs the frontend dependencies using npm"
-    inputs.files("package.json", "package-lock.json")
-    outputs.dir("node_modules")
-    commandLine("npm", "ci", "--no-audit", "--no-fund")
-}
+val compileTypeScript = tasks.register<NpmTask>("compileTypeScript") {
+    group = "build"
+    description = "Type-checks and bundles the frontend"
+    dependsOn(tasks.named("npmInstall"))
+    npmCommand.set(listOf("run", "build"))
 
-val compileTypeScript = tasks.register<Exec>("compileTypeScript") {
-    description = "Compiles the TypeScript frontend code"
-    dependsOn(npmInstall)
     inputs.files("package.json", "package-lock.json", "tsconfig.json")
     inputs.dir("src/main/typescript")
     outputs.dir(layout.buildDirectory.dir("generated/frontend"))
-    commandLine("npm", "run", "build")
 }
 
-val frontendTest = tasks.register<Exec>("frontendTest") {
+node {
+    npmInstallCommand.set("ci")
+}
+
+tasks.named<NpmTask>("npmInstall") {
+    args.set(listOf("--no-audit", "--no-fund"))
+}
+
+val frontendLint = tasks.register<NpmTask>("frontendLint") {
+    group = "verification"
+    description = "Lints the frontend"
+    dependsOn(tasks.named("npmInstall"))
+    npmCommand.set(listOf("run", "lint"))
+}
+
+val frontendTest = tasks.register<NpmTask>("frontendTest") {
     group = "verification"
     description = "Runs the frontend tests"
     dependsOn(compileTypeScript)
-    commandLine("npm", "run", "test:frontend")
+    npmCommand.set(listOf("run", "test:frontend"))
 }
 
 tasks.processResources {
@@ -198,7 +209,7 @@ tasks.processResources {
 }
 
 tasks.named(CHECK_TASK_NAME) {
-    dependsOn(frontendTest)
+    dependsOn(frontendLint, frontendTest)
 }
 
 tasks.withType<Test>().configureEach {

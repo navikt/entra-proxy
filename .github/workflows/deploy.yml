@@ -41,12 +41,7 @@ jobs:
       contents: read
       pages: write     # actions/deploy-pages
       id-token: write  # actions/deploy-pages (OIDC)
-    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-pages.yml@31d9c7460c0760122e37b5976aceda104e61460e # 0.0.126
-    with:
-      jekyll: true
-      detekt: true
-      test-reports: true
-      url-path: detekt/
+    uses: ./.github/workflows/pages.yml
 
   deploy:
     name: deploy

@@ -1,0 +1,15 @@
+= Arkitekturbeslutninger (ADR)
+
+Arkitekturbeslutninger for `entra-proxy`, dokumentert etter https://sikkerhet.nav.no[Architecture Advice Process].
+ADR-001 til ADR-006 er eksisterende beslutninger migrert fra Markdown.
+
+[cols="1,3,2",options="header"]
+|===
+|ADR |Beslutning |Status
+|xref:adr/ADR-001-synkron-fasade-for-entra-og-norg.adoc[ADR-001] |Synkron fasade for Entra, NORG og NOM |Godkjent
+|xref:adr/ADR-002-cache-som-del-av-lesearkitekturen.adoc[ADR-002] |Cache som del av lesearkitekturen |Godkjent
+|xref:adr/ADR-003-separasjon-mellom-produksjons-api-og-dev-endepunkter.adoc[ADR-003] |Produksjons-API og dev-endepunkter |Godkjent
+|xref:adr/ADR-004-sikkerhetsmodell-for-obo-og-cc.adoc[ADR-004] |Sikkerhetsmodell for OBO og CC |Godkjent
+|xref:adr/ADR-005-resiliens-mot-entra-og-norg.adoc[ADR-005] |Resiliens mot Entra og NORG |Godkjent
+|xref:adr/ADR-006-authorization-code-flow-for-innlogging.adoc[ADR-006] |Interaktiv innlogging |Godkjent
+|===

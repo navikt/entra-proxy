@@ -1,0 +1,17 @@
+site:
+  title: Entra-proxy
+  url: https://navikt.github.io/entra-proxy
+content:
+  sources:
+    - url: ..
+      branches: HEAD
+      start_path: docs
+ui:
+  bundle:
+    url: https://gitlab.com/antora/antora-ui-default/-/jobs/artifacts/master/raw/build/ui-bundle.zip?job=bundle-stable
+    snapshot: true
+output:
+  dir: ../build/reports/pages
+  clean: true
+runtime:
+  cache_dir: ../build/antora-cache

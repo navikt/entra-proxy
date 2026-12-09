@@ -1,0 +1,8 @@
+* xref:index.adoc[Entra-proxy]
+* xref:adr/index.adoc[Arkitekturbeslutninger]
+** xref:adr/ADR-001-synkron-fasade-for-entra-og-norg.adoc[ADR-001: Synkron fasade]
+** xref:adr/ADR-002-cache-som-del-av-lesearkitekturen.adoc[ADR-002: Cache som lesearkitektur]
+** xref:adr/ADR-003-separasjon-mellom-produksjons-api-og-dev-endepunkter.adoc[ADR-003: Produksjons-API og dev-endepunkter]
+** xref:adr/ADR-004-sikkerhetsmodell-for-obo-og-cc.adoc[ADR-004: OBO og CC]
+** xref:adr/ADR-005-resiliens-mot-entra-og-norg.adoc[ADR-005: Resiliens]
+** xref:adr/ADR-006-authorization-code-flow-for-innlogging.adoc[ADR-006: Interaktiv innlogging]

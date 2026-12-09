@@ -1,0 +1,177 @@
+= ADR-001: Synkron fasade for Entra, NORG og NOM med domeneorientert API
+
+Dato:: 2026-06-16
+Status:: Godkjent
+Beslutningstakere:: Team Sikkerhetstjenesten
+
+== Kontekst
+
+`entra-proxy` eksponerer et API for å hente:
+
+* ansattes tematilganger
+* ansattes enhetstilhørighet
+* medlemmer i en enhet eller gruppe
+* utvidet informasjon om ansatt
+* grupper for en ansatt
+
+Kildedataene kommer ikke fra én samlet domeneplattform, men fra flere eksterne systemer:
+
+* Microsoft Entra / Graph for identiteter, grupper og medlemskap
+* NORG for oppslag av enhetsnavn
+* NOM via GraphQL for ansattdata, organisasjonstilknytninger, ledere og organisasjonshierarki
+
+Direkte bruk av Graph fra alle konsumenter ville gitt flere utfordringer:
+
+* lekkasje av eksterne API-detaljer inn i mange konsumenter
+* duplisering av spørringslogikk, filteruttrykk og sikkerhetsregler
+* ulik håndtering av OBO- og CC-scenarier
+* behov for å håndtere data og ulike organisasjonsbegreper fra Entra, NORG og NOM i hver enkelt konsument
+
+Dagens kode er allerede strukturert rundt denne problemstillingen:
+
+* kontrollerlag i `tilgang`
+* domenetjenester i `graph`, `norg` og `nom`
+* adapter/klientlag mot eksterne API-er
+* egne verdityper som `AnsattId`, `TIdent`, `Tema` og `Enhetnummer`
+
+== Beslutning
+
+Vi bruker `entra-proxy` som en *synkron fasade* over Entra, NORG og NOM, med et *domeneorientert API* for interne brukere.
+
+Arkitekturen organiseres slik:
+
+. *Kontrollere* eksponerer et stabilt HTTP-API for interne behov
+. *Tjenestelag* samler domenelogikk og skjuler eksterne detaljer
+. *Adaptere og klienter* kapsler kommunikasjon med Entra, NORG og NOM
+. *Domeneobjekter og verdityper* brukes i interne kontrakter fremfor rå eksterne DTO-er
+
+`EntraTjeneste` er hovedinngangen for forretningsnære oppslag mot Entra, mens `NorgTjeneste` brukes som støtteintegrasjon for berikelse av enhetsdata.
+`NomTjeneste` tilbyr organisasjonsoppslag fra NOM gjennom `NomOperations` og `NomSyncGraphQLClientAdapter`.
+NOM-oppslag er egne operasjoner; fasaden slår ikke automatisk sammen alle tre datakildene i hvert svar.
+
+=== Bruk av NOM
+
+For utforskeren tilbyr vi i tillegg oppslag av ansattes organisasjonstilknytninger og ansatte i organisasjonsenheter fra NOM.
+Dette supplerer Entras gruppebaserte opplysninger med organisasjonsdata og er ikke del av det generelle konsument-API-et.
+`NomController` eksponerer oppslag under `/api/v1/nom`, mens GraphQL-dokumentene ligger i `src/main/resources/graphql-documents/`.
+Adapteren håndterer spørringer og oversetter svar til blant annet `NomAnsatt`, `NomOrgTilknytning` og `NomEnhetAnsatte`.
+
+Vi støtter følgende oppslag:
+
+* En ansatt etter navident, med visningsnavn, gjeldende sektor og aktive organisasjonstilknytninger med daglig oppfølging.
+  Disse tilknytningene inkluderer organisasjonsenhetens NOM-id, navn, eventuell tilgangsenhet og ledere.
+* Flere ansatte etter et sett navidenter, med samme avgrensning av organisasjonstilknytninger.
+  Bulk-oppslaget gjenbruker cachede ansatte og henter bare manglende ansatte fra NOM.
+* Ansatte i en tilgangsenhet, valgt når minst én aktiv organisasjonstilknytning har både angitt tilgangsenhet og `erDagligOppfolging`.
+  Utvalgte ansatte beholder alle organisasjonstilknytningene som spørringen returnerer.
+* Ansatte under en NOM-id, hentet fra aktive løvnodeenheter under den angitte organisasjonsenheten.
+  Her avgjør `erDagligOppfolging` på medlemskapet i enheten om en ansatt tas med.
+  Svaret inneholder også forespurt NOM-id og enhetsnavn; spørringen henter ikke den enkelte ansattes organisasjonstilknytninger.
+
+En NOM-id og et tilgangsenhetsnummer er ulike identifikatorer og uttrykkes med henholdsvis `NomIdent` og `Enhetnummer`.
+Organisasjonstilhørighet fra NOM skal ikke forveksles med sikkerhetsgruppemedlemskap i Entra.
+Oppslagene bruker cache og tjenestelagets retry for midlertidige feil, slik at konsumentene slipper å implementere disse integrasjonsdetaljene selv.
+
+=== Generelt konsument-API og støtte for utforskeren
+
+Vi skiller mellom det generelle integrasjons-API-et og operasjoner som støtter utforskeren (explorer).
+Begge bruker de samme domenetjenestene; det er ikke egne kopier av integrasjonslogikken for nettleseren.
+Alle stier nedenfor er relative til `/api/v1`.
+
+[cols="1,3",options="header"]
+|===
+|Generelt konsument-API |Formål
+|`AnsattController`: `GET /ansatt/\{navIdent}`, `GET /ansatt/tident/\{tIdent}` og `GET /ansatt/tilganger/\{navIdent}`
+|Ansattinformasjon og sikkerhetsgrupper fra Entra. Gruppeoppslaget brukes også av ansattsiden i utforskeren.
+|`EnhetController`: `GET /enhet`, `GET /enhet/ansatt/\{navIdent}` og `GET /enhet/\{enhetsnummer}`
+|Tilgjengelige enheter for en ansatt og medlemmer i en enhetsgruppe. `/enhet` bruker innlogget brukers identitet og krever OBO.
+|`TemaController`: `GET /tema`, `GET /tema/ansatt/\{navIdent}` og `GET /tema/\{tema}`
+|Tematilganger og medlemmer i en temagruppe. `/tema` krever OBO, mens `/tema/ansatt/\{navIdent}` krever client credentials.
+|`EntraGruppeController`: `GET /gruppe/medlemmer?gruppeNavn=...`
+|Medlemmer i en navngitt Entra-gruppe. Brukes både av konsumenter og utforskerens gruppe- og matrisesider.
+|===
+
+[cols="1,3",options="header"]
+|===
+|Støtteoperasjoner for utforskeren |Formål
+|`NomController`: `GET /nom/enhet/\{navIdent}` og `POST /nom/enhet/bulk`
+|Organisasjonstilknytninger for ansattsiden og berikelse av ansatte i gruppevisningene.
+|`NomController`: `GET /nom/ansatte/\{tilgangsenhetId}` og `GET /nom/ansatte/enhet/\{nomId}`
+|Ansattutvalg for gruppe- og matrisevisning basert på tilgangsenhet eller NOM-hierarki.
+|`EnhetController`: `GET /navn/\{enhetsnummer}`
+|Enhetsnavn fra NORG til presentasjon i gruppevisningene.
+|`EntraGruppeController`: `GET /gruppe/medlemmer/sok/per-ansatt?gruppeNavn=...`
+|Gruppemedlemskap per ansatt for grupper som matcher en del av et gruppenavn, brukt i gruppematrisen.
+|`EntraGruppeController`: `POST /gruppe/antall/bulk`
+|Antall medlemmer i flere grupper, brukt på ansattsiden.
+|`CacheController`: `POST /cache/flush`
+|Eksplisitt oppfrisking ved å tømme NOM-, Graph- og medlemscachene fra utforskeren.
+|===
+
+Støtteoperasjonene over er skjult fra OpenAPI med `@Hidden`.
+Det samme gjelder hjelpeoperasjonene `GET /gruppe/medlemmer/sok`, `GET /gruppe/valider`, `POST /cache/flushAll` og `POST /mail`;
+disse er heller ikke presentert som generelt konsument-API, og ikke alle brukes av dagens utforsker.
+At et endepunkt er skjult fra OpenAPI beskriver dokumentasjon og tiltenkt bruk, ikke en egen tilgangsbegrensning.
+
+«Generelt tilgjengelig» betyr tilgjengelig for autentiserte, autoriserte konsumenter, ikke anonymt eller offentlig.
+Bearer-kall behandles av resource-server-kjeden, med eventuelle OBO-/CC-krav på den enkelte operasjonen.
+Nettleserkall uten Bearer-header til `/api/v1` behandles av utforskerens sesjonsbaserte sikkerhetskjede.
+Denne krever innlogging og, når konfigurert, medlemskap i utforskergruppen.
+Støtteoperasjonene er dermed ikke teknisk låst til nettleseren; samme URL kan også nås med gyldig Bearer-token etter gjeldende tilgangsregler.
+
+Dev-kontrollerne under `/dev` er en tredje kategori for manuell testing utenfor produksjon.
+De må ikke forveksles med utforskerens støtteoperasjoner, som ligger under `/api/v1` og også finnes i produksjon.
+
+== Hvorfor dette er valgt
+
+Denne løsningen gir en tydelig ansvarsdeling:
+
+* kontrollerne uttrykker brukstilfeller
+* tjenestene uttrykker domeneatferd
+* adaptere og klienter uttrykker teknisk integrasjon
+
+Det gjør det også mulig å tilby enklere og mer stabile kontrakter enn de eksterne API-ene.
+
+Eksempler fra dagens løsning:
+
+* Produksjonskontrollerne skiller mellom ansatt-, enhets-, tema-, gruppe- og NOM-oppslag, med tokenkrav på relevante operasjoner
+* Dev-kontrollerne (`DevNomController`, `DevAnsattController` og `DevGruppeController`) gir et separat testvennlig dev-endepunkt
+* `EntraTjeneste` kombinerer Entra-data med navn fra NORG
+* `EntraConfig` eier Graph-spesifikke URI-byggere og filteruttrykk
+* `NomTjeneste` samler NOM-operasjonene, mens GraphQL-spørringer og responsmapping håndteres i adapterlaget
+
+== Arkitektoniske føringer
+
+=== API-design
+* Interne API-er skal uttrykke NAV-domene, ikke Graph-domene
+* Verdityper skal brukes for identifikatorer og sentrale begreper
+* Berikelse fra flere kilder skjer i tjenestelaget, ikke i kontrollerne
+
+=== Integrasjonsgrenser
+* URI-bygging, filteruttrykk og eksterne headere holdes i konfigurasjon og adapterlag
+* Eksterne DTO-er holdes nær adaptere og klienter
+* NOM-spesifikke GraphQL-felt, hierarkifiltre og regler for daglig oppfølging håndteres bak fasadens domeneorienterte operasjoner
+* Feilhåndtering og retry håndteres sentralt i integrasjonslagene
+
+=== Operasjonelle hensyn
+* Løsningen er synkron og derfor avhengig av tilgjengelighet i nedstrømsystemene
+* Arkitekturen må derfor kombineres med caching, helseendepunkter og resiliensmekanismer
+
+== Konsekvenser
+
+=== Positive
+* Konsumenter får et enklere og mer stabilt API
+* Eksterne API-detaljer holdes samlet ett sted
+* Berikelse med NORG-data kan gjøres konsistent
+* Organisasjonsoppslag mot NOM kan gjenbrukes uten at konsumentene må kjenne GraphQL-skjemaet
+* Sikkerhet og tokenlogikk kan håndheves sentralt
+* Domeneobjekter gjør koden mer lesbar og lettere å vedlikeholde
+
+=== Negative
+* Tjenesten blir en kritisk mellomkomponent
+* Den synkrone kjeden gir sensitivitet for feil og treghet i Entra, NORG eller NOM for operasjoner som bruker den aktuelle kilden
+* Nye behov kan presse flere ansvar inn i fasaden hvis grensene ikke holdes tydelige
+
+=== Risiko
+* Fasaden kan gli over i å bli en generell «alt-mulig-tjeneste» for Entra dersom nye endepunkter legges til uten et tydelig domeneformål
+* For mye domenelogikk i kontrollere eller adaptere vil svekke lagdelingen

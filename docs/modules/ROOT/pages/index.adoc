@@ -1,0 +1,16 @@
+= Entra-proxy
+
+Spring Boot-tjeneste som gir Nav-applikasjoner tilgang til ansattdata fra Entra ID, NORG og NOM.
+
+== Dokumentasjon
+
+* xref:adr/index.adoc[Arkitekturbeslutninger (ADR)]
+* https://github.com/navikt/entra-proxy[Repository og utviklerveiledning]
+
+== Rapporter
+
+Rapportene publiseres sammen med dokumentasjonen fra siste vellykkede main-build.
+
+* https://navikt.github.io/entra-proxy/detekt/[Detekt]
+* https://navikt.github.io/entra-proxy/jacoco/[JaCoCo-dekningsrapport]
+* https://navikt.github.io/entra-proxy/tests/[JVM-testrapport]

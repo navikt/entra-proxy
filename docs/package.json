@@ -1,0 +1,11 @@
+{
+  "name": "entra-proxy-docs",
+  "private": true,
+  "scripts": {
+    "build": "antora --log-failure-level warn antora-playbook.yml"
+  },
+  "devDependencies": {
+    "@antora/cli": "3.2.3",
+    "@antora/site-generator": "3.2.3"
+  }
+}

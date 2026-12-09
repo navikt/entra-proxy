@@ -116,8 +116,13 @@ Deployes til Nais via GitHub Actions (`.github/workflows/`). Manifestene ligger 
 
 ## Dokumentasjon
 
-- [Arkitekturbeslutninger (ADR)](docs/adr/README.md)
+- [Dokumentasjon og arkitekturbeslutninger (Antora)](https://navikt.github.io/entra-proxy/)
+- [ADR-kilder](docs/modules/ROOT/pages/adr/index.adoc)
 - [Confluence](https://confluence.adeo.no/spaces/TM/pages/758383588/entra-proxy)
+
+Bygg dokumentasjonen lokalt med `npm --prefix docs ci && npm --prefix docs run build`.
+Nettstedet genereres i `build/reports/pages/`. Main-build publiserer det sammen med
+Detekt-, JaCoCo- og testrapportene på GitHub Pages.
 
 ## Team
 

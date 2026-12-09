@@ -1,0 +1,8 @@
+name: ROOT
+title: Entra-proxy
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+asciidoc:
+  attributes:
+    lang: nb

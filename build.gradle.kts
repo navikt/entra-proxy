@@ -1,3 +1,4 @@
+import com.github.gradle.node.npm.task.NpmInstallTask
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.plugin.getSupportedKotlinVersion
 import org.gradle.api.JavaVersion.toVersion
@@ -192,7 +193,7 @@ tasks.named<NpmTask>("npmInstall") {
 val frontendLint = tasks.register<NpmTask>("frontendLint") {
     group = "verification"
     description = "Lints the frontend"
-    dependsOn(tasks.named("npmInstall"))
+    dependsOn(tasks.named<NpmInstallTask>("npmInstall"))
     npmCommand.set(listOf("run", "lint"))
 }
 

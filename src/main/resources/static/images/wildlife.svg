@@ -24,6 +24,8 @@
             <use href="#santa-hat" transform="translate(49 6) scale(1.1)"/>
         </g>
         <g id="lion">
+            <path d="M-55 40Q-105 20-90-15" fill="none" stroke="#d8a34e" stroke-width="10" stroke-linecap="round"/>
+            <ellipse cx="-90" cy="-20" rx="10" ry="15" fill="#8b542e"/>
             <g fill="#d8a34e">
                 <ellipse cx="-15" cy="30" rx="60" ry="32"/>
                 <rect x="-59" y="40" width="15" height="43" rx="7"/>
@@ -38,9 +40,10 @@
             <path d="M17-5v5M48-5v5M32 19v8" stroke="#332c28" stroke-width="4" stroke-linecap="round"/>
             <use href="#santa-hat" transform="translate(32 -33) scale(1.5)"/>
         </g>
-        <g id="lion-tail">
-            <path d="M-55 40Q-105 20-90-15" stroke="#d8a34e" stroke-width="10" stroke-linecap="round"/>
-            <ellipse cx="-90" cy="-20" rx="10" ry="15" fill="#8b542e"/>
+        <g id="lion-mouth">
+            <path d="M15 21Q32 16 49 21C49 53 15 53 15 21Z" fill="#332c28" stroke="#e8b85e" stroke-width="4"/>
+            <path d="M19 22 27 21 24 31ZM37 21 45 22 40 31Z" fill="#fff4dc"/>
+            <path d="M24 39Q32 31 40 39Q32 46 24 39Z" fill="#c86968"/>
         </g>
         <g id="elephant-body">
             <g fill="#9aaeb1">

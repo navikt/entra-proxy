@@ -12,7 +12,8 @@ const contentTypes = {
     '.css': 'text/css; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
-    '.gif': 'image/gif'
+    '.gif': 'image/gif',
+    '.wav': 'audio/wav'
 };
 
 async function serve(request, response) {

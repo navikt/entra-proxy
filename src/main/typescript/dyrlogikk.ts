@@ -125,8 +125,5 @@ export const lovePosisjoner = (sidebredde: number, sidehoyde: number) =>
 export const erPaaLovePosisjon = (sideX: number, sideY: number, posisjon: Posisjon) =>
     erPaaBoks(sideX, sideY, posisjon, LOVE_BOKS);
 
-export const erPaaLove = (sideX: number, sideY: number, sidebredde: number, sidehoyde: number) =>
-    boksPosisjoner(LOVE_BOKS, sidebredde, sidehoyde).some(p => erPaaBoks(sideX, sideY, p, LOVE_BOKS));
-
 export const erPaaElefant = (sideX: number, sideY: number, sidebredde: number, sidehoyde: number) =>
     elefantPosisjoner(sidebredde, sidehoyde).some(p => erPaaElefantPosisjon(sideX, sideY, p));

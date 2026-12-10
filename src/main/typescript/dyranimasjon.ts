@@ -3,21 +3,23 @@ export const STOPP_BAKGRUNNSANIMASJONER = 'stopp-bakgrunnsanimasjoner';
 const animasjonerErAv = () => document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)
     || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const LOVE_BROEL_VARIGHET = 1600;
+const LOVE_BROEL_VARIGHET = 2050;
 const GJESP_VARIGHET = 2000;
 const SPYTT_VARIGHET = 1800;
 const SNAPP_VARIGHET = 1500;
 const SEBRA_VARIGHET = 1400;
 
-export function viftMedHalen(hale: SVGUseElement) {
+export function broel(munn: SVGUseElement) {
     if (animasjonerErAv()) return;
-    for (const animasjon of hale.getAnimations()) animasjon.cancel();
-    const sving = (grader: number) => `translate(-55px, 40px) rotate(${grader}deg) translate(55px, -40px)`;
-    hale.animate([-22, 24, -22, 24, -22, 24, -22, 24, 0].map((grader, i, alle) => ({
-        transform: sving(grader),
-        offset: i / (alle.length - 1),
-        easing: 'ease-in-out'
-    })), {duration: LOVE_BROEL_VARIGHET});
+    for (const animasjon of munn.getAnimations()) animasjon.cancel();
+    munn.animate([
+        {transform: 'scaleY(.12)', opacity: 0, offset: 0, easing: 'ease-out'},
+        {transform: 'scaleY(1)', opacity: 1, offset: .18},
+        {transform: 'scaleY(.8)', opacity: 1, offset: .43},
+        {transform: 'scaleY(1)', opacity: 1, offset: .58},
+        {transform: 'scaleY(.85)', opacity: 1, offset: .83, easing: 'ease-in'},
+        {transform: 'scaleY(.12)', opacity: 0, offset: 1}
+    ], {duration: LOVE_BROEL_VARIGHET});
 }
 
 export function bukk(hals: SVGUseElement) {

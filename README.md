@@ -37,6 +37,9 @@ Trykk mellomrom én gang utenfor skjemafeltene for å slå snø- og dyreanimasjo
 av eller på. Trykk to ganger innen et halvt sekund for å skjule eller vise dyrene
 uten å endre animasjonsinnstillingen.
 
+Hold pekeren over løven for å se den brøle, eller trykk på den for å høre brølet.
+Lyden er et forkortet opptak fra [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg), frigitt til offentlig eie.
+
 Skriptene til utforskersidene ligger i `src/main/typescript/`. HTML og CSS
 ligger i `src/main/resources/static/`. Gradle kjører `npm ci` og kompilerer
 skriptene ved `processResources`, slik at `bootRun` og `bootJar` inkluderer

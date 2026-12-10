@@ -1,5 +1,5 @@
-import {erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
-import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastApensJulegave, kastJulegave, kastMedHodet, loftSnabel, snapp, spytt, STOPP_BAKGRUNNSANIMASJONER, viftMedHalen, vuggJulegave} from './dyranimasjon.js';
+import {erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
+import {baesj, blinkStjerne, broel, bukk, fellJulekuler, gjesp, hopp, kastApensJulegave, kastJulegave, kastMedHodet, loftSnabel, snapp, spytt, STOPP_BAKGRUNNSANIMASJONER, vuggJulegave} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
     document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -13,7 +13,7 @@ document.body.append(lag);
 let gorillaer: { posisjon: Posisjon; bilde: HTMLImageElement; gave: SVGUseElement }[] = [];
 let elefanter: { posisjon: Posisjon; snabel: SVGUseElement }[] = [];
 let aper: { posisjon: Posisjon; gave: SVGUseElement }[] = [];
-let lover: { posisjon: Posisjon; hale: SVGUseElement }[] = [];
+let lover: { posisjon: Posisjon; munn: SVGUseElement }[] = [];
 let sjiraffer: { posisjon: Posisjon; hals: SVGUseElement }[] = [];
 let flodhester: { posisjon: Posisjon; munn: SVGUseElement; kjeve: SVGUseElement }[] = [];
 let kamler: { posisjon: Posisjon; hode: SVGUseElement; spytt: SVGCircleElement }[] = [];
@@ -22,7 +22,6 @@ let sebraer: { posisjon: Posisjon; hode: SVGUseElement }[] = [];
 let juletraer: { posisjon: Posisjon; julekuler: SVGUseElement[]; stjerne: SVGUseElement; gave: SVGUseElement }[] = [];
 let reinsdyr: { posisjon: Posisjon; kuler: SVGUseElement; hale: SVGUseElement; nese: SVGUseElement }[] = [];
 
-// Løven står i 131,87 i flisen, rotert -8 grader og skalert 0,78; halen sitter fast i kroppen i 55,40 (lokale koordinater)
 const LOVE_ROT = {x: 131, y: 87};
 
 // Sjiraffen står i 377,303 i flisen, rotert -8 grader; halsen er festet i 30,10 (lokale koordinater)
@@ -113,11 +112,12 @@ function plasserDyr() {
         const venstre = posisjon.x - LOVE_BOKS.x + LOVE_ROT.x - 100;
         const topp = posisjon.y - LOVE_BOKS.y + LOVE_ROT.y - 45;
         svg.style.cssText = `position:absolute;left:${venstre}px;top:${topp}px;overflow:visible;transform:rotate(-8deg) scale(.78);transform-origin:100px 45px`;
-        const hale = svgElement('use');
-        hale.setAttribute('href', '/images/wildlife.svg#lion-tail');
-        svg.append(hale);
+        const munn = svgElement('use');
+        munn.setAttribute('href', '/images/wildlife.svg#lion-mouth');
+        munn.style.cssText = 'opacity:0;transform-box:view-box;transform-origin:132px 65px';
+        svg.append(munn);
         lag.append(svg);
-        return {posisjon, hale};
+        return {posisjon, munn};
     });
     sjiraffer = sjiraffPosisjoner(bredde, hoyde).map(posisjon => {
         const svg = svgElement('svg');
@@ -256,7 +256,8 @@ function erDekket(element: Element | null) {
 }
 
 let sistePaa: HTMLImageElement | undefined;
-let paaLove = false;
+let sisteLove: typeof lover[number] | undefined;
+let broellyd: HTMLAudioElement | undefined;
 let paaElefant = false;
 let sisteApe: SVGUseElement | undefined;
 let sisteSjiraff: typeof sjiraffer[number] | undefined;
@@ -273,7 +274,8 @@ let ventendeTrykk: {tid: number; timer: number} | undefined;
 function avbrytDyreanimasjoner() {
     for (const animasjon of lag.getAnimations({subtree: true})) animasjon.cancel();
     if (sisteRudolf) sisteRudolf.nese.style.opacity = '0';
-    paaLove = false;
+    sisteLove = undefined;
+    broellyd?.pause();
     paaElefant = false;
 }
 
@@ -330,13 +332,11 @@ document.addEventListener('keydown', hendelse => {
 document.addEventListener('mousemove', hendelse => {
     if (!lag.isConnected || document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
     const {pageX, pageY} = hendelse;
-    const rot = document.documentElement;
     const gorilla = gorillaer.find(({posisjon}) => erPaaGorilla(pageX, pageY, posisjon));
-    const love = erPaaLove(pageX, pageY, rot.clientWidth, rot.getBoundingClientRect().height);
+    const love = lover.find(({posisjon}) => erPaaLovePosisjon(pageX, pageY, posisjon));
     const elefant = elefanter.find(({posisjon}) => erPaaElefantPosisjon(pageX, pageY, posisjon));
     const ape = aper.find(({posisjon}) => erPaaApe(pageX, pageY, posisjon));
     const juletre = juletraer.find(({posisjon}) => erPaaJuletre(pageX, pageY, posisjon));
-    const lovePosisjon = lover.find(({posisjon}) => erPaaLovePosisjon(pageX, pageY, posisjon));
     const sjiraff = sjiraffer.find(({posisjon}) => erPaaSjiraff(pageX, pageY, posisjon));
     const flodhest = flodhester.find(({posisjon}) => erPaaFlodhest(pageX, pageY, posisjon));
     const kamel = kamler.find(({posisjon}) => erPaaKamel(pageX, pageY, posisjon));
@@ -352,11 +352,9 @@ document.addEventListener('mousemove', hendelse => {
     }
     sistePaa = gorillaTreff?.bilde;
 
-    const loveTreff = love && !dekket;
-    if (loveTreff && !paaLove) {
-        if (lovePosisjon) viftMedHalen(lovePosisjon.hale);
-    }
-    paaLove = loveTreff;
+    const loveTreff = !dekket ? love : undefined;
+    if (loveTreff && loveTreff !== sisteLove) broel(loveTreff.munn);
+    sisteLove = loveTreff;
 
     const elefantTreff = Boolean(elefant && !dekket);
     if (elefantTreff && !paaElefant) {
@@ -451,5 +449,19 @@ document.addEventListener('click', hendelse => {
         return hendelse.clientX >= boks.left && hendelse.clientX <= boks.right
             && hendelse.clientY >= boks.top && hendelse.clientY <= boks.bottom;
     });
-    if (treff) visRickroll();
+    if (treff) {
+        visRickroll();
+        return;
+    }
+    if (document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
+    const love = lover.find(({posisjon}) => erPaaLovePosisjon(hendelse.pageX, hendelse.pageY, posisjon));
+    if (!love) return;
+    broel(love.munn);
+    broellyd ??= new Audio('/audio/lovebroel.wav');
+    broellyd.currentTime = 0;
+    void broellyd.play().catch((feil: unknown) => {
+        if (!(feil instanceof DOMException && feil.name === 'AbortError')) {
+            console.warn('Kunne ikke spille av løvebrølet', feil);
+        }
+    });
 });

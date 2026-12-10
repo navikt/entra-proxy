@@ -33,9 +33,9 @@ Fra samme main-build publiseres også
 
 ### Frontend
 
-Trykk mellomrom utenfor skjemafeltene for å stoppe snø- og dyreanimasjonene. Trykk
-to ganger innen et halvt sekund for også å skjule dyrene. Begge deler varer frem
-til siden lastes på nytt.
+Trykk mellomrom én gang utenfor skjemafeltene for å slå snø- og dyreanimasjonene
+av eller på. Trykk to ganger innen et halvt sekund for å skjule eller vise dyrene
+uten å endre animasjonsinnstillingen.
 
 Skriptene til utforskersidene ligger i `src/main/typescript/`. HTML og CSS
 ligger i `src/main/resources/static/`. Gradle kjører `npm ci` og kompilerer

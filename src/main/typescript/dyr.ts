@@ -268,34 +268,67 @@ let sisteJuletre: typeof juletraer[number] | undefined;
 let sisteRudolf: typeof reinsdyr[number] | undefined;
 
 const DOBBELTTRYKK_MS = 500;
-let sisteMellomrom: number | undefined;
+let ventendeTrykk: {tid: number; timer: number} | undefined;
 
-document.addEventListener('keydown', hendelse => {
-    if (hendelse.repeat || !lag.isConnected) return;
-    const mål = hendelse.target;
-    if (hendelse.key !== ' ' || hendelse.defaultPrevented ||
-        hendelse.altKey || hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey ||
-        (mål instanceof HTMLElement && mål.isContentEditable) ||
-        (mål instanceof Element && mål.closest('button, input, select, textarea, summary, [role="button"]'))) {
-        sisteMellomrom = undefined;
-        return;
-    }
-    const nå = performance.now();
-    if (sisteMellomrom !== undefined && nå - sisteMellomrom <= DOBBELTTRYKK_MS) {
-        document.body.classList.add('skjul-dyr');
-        storrelsesobservator.disconnect();
-        lag.remove();
-        return;
-    }
-    sisteMellomrom = nå;
-    if (document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
-    document.body.classList.add(STOPP_BAKGRUNNSANIMASJONER);
+function avbrytDyreanimasjoner() {
     for (const animasjon of lag.getAnimations({subtree: true})) animasjon.cancel();
     if (sisteRudolf) sisteRudolf.nese.style.opacity = '0';
+    paaLove = false;
+    paaElefant = false;
+}
+
+function veksleAnimasjoner() {
+    const stoppet = document.body.classList.toggle(STOPP_BAKGRUNNSANIMASJONER);
+    if (!lag.isConnected) return;
+    if (stoppet) {
+        avbrytDyreanimasjoner();
+    } else {
+        plasserDyr();
+    }
+}
+
+function veksleDyr() {
+    if (document.body.classList.toggle('skjul-dyr')) {
+        avbrytDyreanimasjoner();
+        storrelsesobservator.disconnect();
+        lag.remove();
+    } else {
+        document.body.append(lag);
+        storrelsesobservator.observe(document.documentElement);
+        plasserDyr();
+    }
+}
+
+document.addEventListener('keydown', hendelse => {
+    if (hendelse.repeat) return;
+    const mål = hendelse.target;
+    const mellomrom = hendelse.key === ' ' && !hendelse.defaultPrevented &&
+        !hendelse.altKey && !hendelse.ctrlKey && !hendelse.metaKey && !hendelse.shiftKey &&
+        !(mål instanceof HTMLElement && mål.isContentEditable) &&
+        !(mål instanceof Element && mål.closest('button, input, select, textarea, summary, [role="button"]'));
+    const nå = performance.now();
+    if (ventendeTrykk) {
+        const dobbelttrykk = mellomrom && nå - ventendeTrykk.tid <= DOBBELTTRYKK_MS;
+        window.clearTimeout(ventendeTrykk.timer);
+        ventendeTrykk = undefined;
+        if (dobbelttrykk) {
+            veksleDyr();
+            return;
+        }
+        veksleAnimasjoner();
+    }
+    if (!mellomrom) return;
+    ventendeTrykk = {
+        tid: nå,
+        timer: window.setTimeout(() => {
+            ventendeTrykk = undefined;
+            veksleAnimasjoner();
+        }, DOBBELTTRYKK_MS)
+    };
 });
 
 document.addEventListener('mousemove', hendelse => {
-    if (document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
+    if (!lag.isConnected || document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
     const {pageX, pageY} = hendelse;
     const rot = document.documentElement;
     const gorilla = gorillaer.find(({posisjon}) => erPaaGorilla(pageX, pageY, posisjon));

@@ -73,7 +73,7 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
         }
     });
 
-    test(`${name} stopper snø med ett mellomrom og skjuler dyr med to`, async ({app}) => {
+    test(`${name} veksler snø med ett mellomrom og dyresynlighet med to`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion: 'no-preference'});
         await app.page.clock.install();
         await app.open(name.slice(0, -5));
@@ -83,19 +83,39 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
             ['::before', '::after'].map(pseudo => getComputedStyle(body, pseudo).animationName)
         );
         await app.page.keyboard.press('Space');
+        await app.page.clock.fastForward(501);
         expect(await animasjoner()).toEqual(['none', 'none']);
         await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
         expect(await dyr.count()).toBeGreaterThan(0);
         await app.page.keyboard.press('Space');
+        await app.page.keyboard.press('Space');
+        await app.page.clock.fastForward(501);
         expect(await animasjoner()).toEqual(['none', 'none']);
         await expect(body).toHaveCSS('background-image', /landskap\.svg/);
         await expect(dyr).toHaveCount(0);
-        await app.page.reload();
-        expect(await animasjoner()).toEqual(['snowfall', 'snowfall']);
+        await app.page.keyboard.press('Space');
+        await app.page.keyboard.press('Space');
+        await app.page.clock.fastForward(501);
+        expect(await animasjoner()).toEqual(['none', 'none']);
         await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
         expect(await dyr.count()).toBeGreaterThan(0);
+        await app.page.keyboard.press('Space');
+        await app.page.clock.fastForward(501);
+        expect(await animasjoner()).toEqual(['snowfall', 'snowfall']);
     });
 }
+
+test('dobbelt mellomrom lar snøen fortsette når dyrene skjules', async ({app}) => {
+    await app.page.clock.install();
+    await app.page.emulateMedia({reducedMotion: 'no-preference'});
+    await app.open('404');
+    await app.page.keyboard.press('Space');
+    await app.page.keyboard.press('Space');
+    await app.page.clock.fastForward(501);
+    const body = app.page.locator('body');
+    await expect(body).toHaveCSS('background-image', /landskap\.svg/);
+    expect(await body.evaluate(body => getComputedStyle(body, '::before').animationName)).toBe('snowfall');
+});
 
 test('holdt mellomrom eller mer enn et halvt sekund mellom trykk skjuler ikke dyrene', async ({app}) => {
     await app.page.clock.install();
@@ -107,22 +127,26 @@ test('holdt mellomrom eller mer enn et halvt sekund mellom trykk skjuler ikke dy
     await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
     await app.page.clock.fastForward(501);
     await app.page.keyboard.press('Space');
+    await app.page.clock.fastForward(501);
     await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
 });
 
 test('mellomrom i et tekstfelt stopper ikke snø', async ({app}) => {
     await app.page.emulateMedia({reducedMotion: 'no-preference'});
+    await app.page.clock.install();
     await app.open('grupper');
     const felt = app.page.locator('input[name="gruppeNavn"]:visible').first();
     await felt.press('Space');
+    await app.page.clock.fastForward(501);
     await expect(felt).toHaveValue(' ');
     expect(await app.page.locator('body').evaluate(body =>
         getComputedStyle(body, '::before').animationName
     )).toBe('snowfall');
 });
 
-test('mellomrom stopper dyreanimasjoner og hindrer nye frem til siden lastes på nytt', async ({app}) => {
+test('mellomrom stopper og gjenopptar dyreanimasjoner', async ({app}) => {
     await app.page.emulateMedia({reducedMotion: 'no-preference'});
+    await app.page.clock.install();
     await app.open('404');
     await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
     const apegaver = app.page.locator('svg:has(use[href="/images/wildlife.svg#monkey"]) use[href="/images/gorilla.svg#christmas-present"]');
@@ -144,6 +168,7 @@ test('mellomrom stopper dyreanimasjoner og hindrer nye frem til siden lastes på
         await expect.poll(hopp).toBe(1);
 
         await app.page.keyboard.press('Space');
+        await app.page.clock.fastForward(501);
         expect(await hopp()).toBe(0);
         expect(await gaveanimasjoner()).toBe(0);
         await app.page.mouse.move(0, 0);
@@ -155,7 +180,8 @@ test('mellomrom stopper dyreanimasjoner og hindrer nye frem til siden lastes på
         await expect.poll(() => gammelGave.evaluate(gave => gave.isConnected)).toBe(false);
         await expect(apegaver.first()).toBeAttached();
         expect(await gaveanimasjoner()).toBe(0);
-        await app.page.reload();
+        await app.page.keyboard.press('Space');
+        await app.page.clock.fastForward(501);
         await expect.poll(gaveanimasjoner).toBeGreaterThan(0);
         return;
     }

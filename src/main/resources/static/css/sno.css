@@ -38,6 +38,9 @@ body.stopp-bakgrunnsanimasjoner::before,
 body.stopp-bakgrunnsanimasjoner::after {
     animation: none;
 }
+body.skjul-dyr {
+    background-image: url("/images/landskap.svg");
+}
 @media (prefers-reduced-motion: reduce) {
     body::before,
     body::after {

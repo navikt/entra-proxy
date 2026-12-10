@@ -242,7 +242,8 @@ function plasserDyr() {
     });
 }
 
-new ResizeObserver(plasserDyr).observe(document.documentElement);
+const storrelsesobservator = new ResizeObserver(plasserDyr);
+storrelsesobservator.observe(document.documentElement);
 plasserDyr();
 
 // Gorillaen er bak innholdet og skal bare reagere når pekeren er over selve bakgrunnen
@@ -266,12 +267,27 @@ let sisteSebra: typeof sebraer[number] | undefined;
 let sisteJuletre: typeof juletraer[number] | undefined;
 let sisteRudolf: typeof reinsdyr[number] | undefined;
 
+const DOBBELTTRYKK_MS = 500;
+let sisteMellomrom: number | undefined;
+
 document.addEventListener('keydown', hendelse => {
-    if (hendelse.key !== ' ' || hendelse.defaultPrevented ||
-        hendelse.altKey || hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey) return;
+    if (hendelse.repeat || !lag.isConnected) return;
     const mål = hendelse.target;
-    if (mål instanceof HTMLElement && mål.isContentEditable) return;
-    if (mål instanceof Element && mål.closest('button, input, select, textarea, summary, [role="button"]')) return;
+    if (hendelse.key !== ' ' || hendelse.defaultPrevented ||
+        hendelse.altKey || hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey ||
+        (mål instanceof HTMLElement && mål.isContentEditable) ||
+        (mål instanceof Element && mål.closest('button, input, select, textarea, summary, [role="button"]'))) {
+        sisteMellomrom = undefined;
+        return;
+    }
+    const nå = performance.now();
+    if (sisteMellomrom !== undefined && nå - sisteMellomrom <= DOBBELTTRYKK_MS) {
+        document.body.classList.add('skjul-dyr');
+        storrelsesobservator.disconnect();
+        lag.remove();
+        return;
+    }
+    sisteMellomrom = nå;
     if (document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
     document.body.classList.add(STOPP_BAKGRUNNSANIMASJONER);
     for (const animasjon of lag.getAnimations({subtree: true})) animasjon.cancel();
@@ -393,7 +409,8 @@ function visRickroll() {
 }
 
 document.addEventListener('click', hendelse => {
-    if (rickrollDialog?.open || erDekket(hendelse.target instanceof Element ? hendelse.target : null)) return;
+    if (!lag.isConnected || rickrollDialog?.open ||
+        erDekket(hendelse.target instanceof Element ? hendelse.target : null)) return;
     const gaver = [...gorillaer, ...aper, ...juletraer];
     const treff = gaver.some(({gave}) => {
         if (getComputedStyle(gave).opacity === '0') return false;

@@ -73,20 +73,42 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
         }
     });
 
-    test(`${name} stopper snø med mellomromstasten frem til siden lastes på nytt`, async ({app}) => {
+    test(`${name} stopper snø med ett mellomrom og skjuler dyr med to`, async ({app}) => {
         await app.page.emulateMedia({reducedMotion: 'no-preference'});
+        await app.page.clock.install();
         await app.open(name.slice(0, -5));
+        const body = app.page.locator('body');
+        const dyr = app.page.locator('img[src="/images/gorilla.svg"]');
         const animasjoner = () => app.page.locator('body').evaluate(body =>
             ['::before', '::after'].map(pseudo => getComputedStyle(body, pseudo).animationName)
         );
         await app.page.keyboard.press('Space');
         expect(await animasjoner()).toEqual(['none', 'none']);
+        await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
+        expect(await dyr.count()).toBeGreaterThan(0);
         await app.page.keyboard.press('Space');
         expect(await animasjoner()).toEqual(['none', 'none']);
+        await expect(body).toHaveCSS('background-image', /landskap\.svg/);
+        await expect(dyr).toHaveCount(0);
         await app.page.reload();
         expect(await animasjoner()).toEqual(['snowfall', 'snowfall']);
+        await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
+        expect(await dyr.count()).toBeGreaterThan(0);
     });
 }
+
+test('holdt mellomrom eller mer enn et halvt sekund mellom trykk skjuler ikke dyrene', async ({app}) => {
+    await app.page.clock.install();
+    await app.open('404');
+    const body = app.page.locator('body');
+    await app.page.keyboard.down('Space');
+    await app.page.keyboard.down('Space');
+    await app.page.keyboard.up('Space');
+    await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
+    await app.page.clock.fastForward(501);
+    await app.page.keyboard.press('Space');
+    await expect(body).toHaveCSS('background-image', /wildlife\.svg/);
+});
 
 test('mellomrom i et tekstfelt stopper ikke snø', async ({app}) => {
     await app.page.emulateMedia({reducedMotion: 'no-preference'});

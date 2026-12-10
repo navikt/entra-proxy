@@ -72,7 +72,73 @@ for (const name of ['src/main/resources/static', 'src/main/resources/static/html
             )).toBe('none');
         }
     });
+
+    test(`${name} stopper snø med mellomromstasten frem til siden lastes på nytt`, async ({app}) => {
+        await app.page.emulateMedia({reducedMotion: 'no-preference'});
+        await app.open(name.slice(0, -5));
+        const animasjoner = () => app.page.locator('body').evaluate(body =>
+            ['::before', '::after'].map(pseudo => getComputedStyle(body, pseudo).animationName)
+        );
+        await app.page.keyboard.press('Space');
+        expect(await animasjoner()).toEqual(['none', 'none']);
+        await app.page.keyboard.press('Space');
+        expect(await animasjoner()).toEqual(['none', 'none']);
+        await app.page.reload();
+        expect(await animasjoner()).toEqual(['snowfall', 'snowfall']);
+    });
 }
+
+test('mellomrom i et tekstfelt stopper ikke snø', async ({app}) => {
+    await app.page.emulateMedia({reducedMotion: 'no-preference'});
+    await app.open('grupper');
+    const felt = app.page.locator('input[name="gruppeNavn"]:visible').first();
+    await felt.press('Space');
+    await expect(felt).toHaveValue(' ');
+    expect(await app.page.locator('body').evaluate(body =>
+        getComputedStyle(body, '::before').animationName
+    )).toBe('snowfall');
+});
+
+test('mellomrom stopper dyreanimasjoner og hindrer nye frem til siden lastes på nytt', async ({app}) => {
+    await app.page.emulateMedia({reducedMotion: 'no-preference'});
+    await app.open('404');
+    await app.page.locator('main').evaluate(main => main.style.visibility = 'hidden');
+    const apegaver = app.page.locator('svg:has(use[href="/images/wildlife.svg#monkey"]) use[href="/images/gorilla.svg#christmas-present"]');
+    const gaveanimasjoner = () => apegaver.evaluateAll(gaver =>
+        gaver.flatMap(gave => gave.getAnimations()).length
+    );
+    await expect.poll(gaveanimasjoner).toBeGreaterThan(0);
+
+    const gorillaer = app.page.locator('img[src="/images/gorilla.svg"]');
+    const viewport = app.page.viewportSize();
+    if (!viewport) throw new Error('Mangler størrelse på visningsområdet');
+    for (const gorilla of await gorillaer.all()) {
+        const box = await gorilla.boundingBox();
+        if (!box || box.x < 0 || box.y < 0
+            || box.x + box.width > viewport.width || box.y + box.height > viewport.height) continue;
+        const posisjon = {x: box.x + box.width / 2, y: box.y + box.height / 2};
+        const hopp = () => gorilla.evaluate(bilde => bilde.getAnimations().length);
+        await app.page.mouse.move(posisjon.x, posisjon.y);
+        await expect.poll(hopp).toBe(1);
+
+        await app.page.keyboard.press('Space');
+        expect(await hopp()).toBe(0);
+        expect(await gaveanimasjoner()).toBe(0);
+        await app.page.mouse.move(0, 0);
+        await app.page.mouse.move(posisjon.x, posisjon.y);
+        expect(await hopp()).toBe(0);
+
+        const gammelGave = await apegaver.first().elementHandle();
+        await app.page.setViewportSize({width: viewport.width + 1, height: viewport.height});
+        await expect.poll(() => gammelGave.evaluate(gave => gave.isConnected)).toBe(false);
+        await expect(apegaver.first()).toBeAttached();
+        expect(await gaveanimasjoner()).toBe(0);
+        await app.page.reload();
+        await expect.poll(gaveanimasjoner).toBeGreaterThan(0);
+        return;
+    }
+    throw new Error('Ingen synlig gorilla');
+});
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     for (const dyr of ['ape', 'gorilla', 'juletre'] as const) {

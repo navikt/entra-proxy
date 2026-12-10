@@ -1,4 +1,7 @@
-const redusertBevegelse = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const STOPP_BAKGRUNNSANIMASJONER = 'stopp-bakgrunnsanimasjoner';
+
+const animasjonerErAv = () => document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)
+    || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const LOVE_BROEL_VARIGHET = 1600;
 const GJESP_VARIGHET = 2000;
@@ -7,7 +10,7 @@ const SNAPP_VARIGHET = 1500;
 const SEBRA_VARIGHET = 1400;
 
 export function viftMedHalen(hale: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of hale.getAnimations()) animasjon.cancel();
     const sving = (grader: number) => `translate(-55px, 40px) rotate(${grader}deg) translate(55px, -40px)`;
     hale.animate([-22, 24, -22, 24, -22, 24, -22, 24, 0].map((grader, i, alle) => ({
@@ -18,7 +21,7 @@ export function viftMedHalen(hale: SVGUseElement) {
 }
 
 export function bukk(hals: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of hals.getAnimations()) animasjon.cancel();
     const boy = (grader: number) => `translate(30px, 10px) rotate(${grader}deg) translate(-30px, -10px)`;
     hals.animate([
@@ -30,7 +33,7 @@ export function bukk(hals: SVGUseElement) {
 }
 
 export function gjesp(munn: SVGUseElement, kjeve: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of [...munn.getAnimations(), ...kjeve.getAnimations()]) animasjon.cancel();
     const apning = (grader: number) => `translate(45px, 38px) rotate(${grader}deg) translate(-45px, -38px)`;
     const tidsfordeling = {duration: GJESP_VARIGHET, easing: 'ease-in-out'};
@@ -49,7 +52,7 @@ export function gjesp(munn: SVGUseElement, kjeve: SVGUseElement) {
 }
 
 export function spytt(hode: SVGUseElement, spytt: SVGCircleElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of [...hode.getAnimations(), ...spytt.getAnimations()]) animasjon.cancel();
     const vipp = (grader: number) => `translate(45px, 15px) rotate(${grader}deg) translate(-45px, -15px)`;
     hode.animate([
@@ -70,7 +73,7 @@ export function spytt(hode: SVGUseElement, spytt: SVGCircleElement) {
 }
 
 export function snapp(kjeve: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of kjeve.getAnimations()) animasjon.cancel();
     const hengsel = (grader: number) => `translate(58px, 8px) rotate(${grader}deg) translate(-58px, -8px)`;
     kjeve.animate([
@@ -84,7 +87,7 @@ export function snapp(kjeve: SVGUseElement) {
 }
 
 export function kastMedHodet(hode: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of hode.getAnimations()) animasjon.cancel();
     const vipp = (grader: number) => `translate(20px, 15px) rotate(${grader}deg) translate(-20px, -15px)`;
     hode.animate([0, -26, 4, -22, 2, -14, 0].map((grader, i, alle) => ({
@@ -95,7 +98,7 @@ export function kastMedHodet(hode: SVGUseElement) {
 }
 
 export function blinkStjerne(stjerne: SVGUseElement) {
-    if (redusertBevegelse() || stjerne.getAnimations().length > 0) return;
+    if (animasjonerErAv() || stjerne.getAnimations().length > 0) return;
     stjerne.animate([{opacity: 0}, {opacity: 1}, {opacity: 0}], {
         duration: 900,
         iterations: 3,
@@ -104,7 +107,7 @@ export function blinkStjerne(stjerne: SVGUseElement) {
 }
 
 export function fellJulekuler(julekuler: SVGUseElement[]) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     julekuler.forEach((julekule, i) => {
         if (julekule.getAnimations().length > 0) return;
         const {y, height} = julekule.getBBox();
@@ -123,7 +126,7 @@ export function fellJulekuler(julekuler: SVGUseElement[]) {
 }
 
 export function baesj(kuler: SVGUseElement, hale: SVGUseElement) {
-    if (redusertBevegelse() || kuler.getAnimations().length > 0) return;
+    if (animasjonerErAv() || kuler.getAnimations().length > 0) return;
     const varighet = 2200;
     hale.animate([
         {grader: 0, offset: 0},
@@ -147,7 +150,7 @@ export function baesj(kuler: SVGUseElement, hale: SVGUseElement) {
 }
 
 export function vuggJulegave(gave: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     gave.animate([
         {transform: 'translate(0, 0) rotate(0deg)'},
         {transform: 'translate(-5px, -4px) rotate(-12deg)'},
@@ -156,7 +159,7 @@ export function vuggJulegave(gave: SVGUseElement) {
 }
 
 export function kastApensJulegave(gave: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of gave.getAnimations()) animasjon.cancel();
     const kast = gave.animate([
         {transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0},
@@ -171,7 +174,7 @@ export function kastApensJulegave(gave: SVGUseElement) {
 }
 
 export function loftSnabel(snabel: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of snabel.getAnimations()) animasjon.cancel();
     snabel.animate([
         {transform: 'rotate(0deg)', offset: 0},
@@ -182,7 +185,7 @@ export function loftSnabel(snabel: SVGUseElement) {
 }
 
 export function kastJulegave(gave: SVGUseElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     for (const animasjon of gave.getAnimations()) animasjon.cancel();
     gave.animate([
         {transform: 'translate(0, 0) rotate(0deg)', opacity: 1, offset: 0, easing: 'ease-out'},
@@ -194,7 +197,7 @@ export function kastJulegave(gave: SVGUseElement) {
 }
 
 export function hopp(bilde: HTMLElement) {
-    if (redusertBevegelse()) return;
+    if (animasjonerErAv()) return;
     bilde.animate([
         {transform: 'translateY(0) scale(1.08, .88)', offset: 0},
         {transform: 'translateY(-110px) scale(.94, 1.1) rotate(-6deg)', offset: .4, easing: 'ease-in'},

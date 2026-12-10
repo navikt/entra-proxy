@@ -1,5 +1,5 @@
 import {erPaaGorilla, GORILLA_BREDDE, GORILLA_HOYDE, gorillaPosisjoner, erPaaLove, erPaaElefantPosisjon, elefantPosisjoner, apePosisjoner, erPaaApe, lovePosisjoner, erPaaLovePosisjon, LOVE_BOKS, sebraPosisjoner, erPaaSebra, SEBRA_BOKS, krokodillePosisjoner, erPaaKrokodille, KROKODILLE_BOKS, kamelPosisjoner, erPaaKamel, KAMEL_BOKS, flodhestPosisjoner, erPaaFlodhest, FLODHEST_BOKS, sjiraffPosisjoner, erPaaSjiraff, SJIRAFF_BOKS, juletrePosisjoner, erPaaJuletre, JULETRE_BOKS, rudolfPosisjoner, erPaaRudolf, RUDOLF_BOKS, type Posisjon} from './dyrlogikk.js';
-import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastApensJulegave, kastJulegave, kastMedHodet, loftSnabel, snapp, spytt, viftMedHalen, vuggJulegave} from './dyranimasjon.js';
+import {baesj, blinkStjerne, bukk, fellJulekuler, gjesp, hopp, kastApensJulegave, kastJulegave, kastMedHodet, loftSnabel, snapp, spytt, STOPP_BAKGRUNNSANIMASJONER, viftMedHalen, vuggJulegave} from './dyranimasjon.js';
 
 const svgElement = <K extends keyof SVGElementTagNameMap>(tag: K) =>
     document.createElementNS('http://www.w3.org/2000/svg', tag);
@@ -266,7 +266,20 @@ let sisteSebra: typeof sebraer[number] | undefined;
 let sisteJuletre: typeof juletraer[number] | undefined;
 let sisteRudolf: typeof reinsdyr[number] | undefined;
 
+document.addEventListener('keydown', hendelse => {
+    if (hendelse.key !== ' ' || hendelse.defaultPrevented ||
+        hendelse.altKey || hendelse.ctrlKey || hendelse.metaKey || hendelse.shiftKey) return;
+    const mål = hendelse.target;
+    if (mål instanceof HTMLElement && mål.isContentEditable) return;
+    if (mål instanceof Element && mål.closest('button, input, select, textarea, summary, [role="button"]')) return;
+    if (document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
+    document.body.classList.add(STOPP_BAKGRUNNSANIMASJONER);
+    for (const animasjon of lag.getAnimations({subtree: true})) animasjon.cancel();
+    if (sisteRudolf) sisteRudolf.nese.style.opacity = '0';
+});
+
 document.addEventListener('mousemove', hendelse => {
+    if (document.body.classList.contains(STOPP_BAKGRUNNSANIMASJONER)) return;
     const {pageX, pageY} = hendelse;
     const rot = document.documentElement;
     const gorilla = gorillaer.find(({posisjon}) => erPaaGorilla(pageX, pageY, posisjon));

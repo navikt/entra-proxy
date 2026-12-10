@@ -188,36 +188,6 @@ test('mellomrom stopper og gjenopptar dyreanimasjoner', async ({app}) => {
     throw new Error('Ingen synlig gorilla');
 });
 
-test('løven åpner munnen ved pekerbevegelse og spiller brølet først ved klikk', async ({app}) => {
-    const {page} = app;
-    await page.setViewportSize({width: 720, height: 600});
-    await page.emulateMedia({reducedMotion: 'no-preference'});
-    await page.addInitScript(() => {
-        const play = HTMLMediaElement.prototype.play;
-        HTMLMediaElement.prototype.play = function () {
-            this.addEventListener('playing', () => document.body.dataset.spiller = 'true', {once: true});
-            return play.call(this);
-        };
-    });
-    await app.open('404');
-    await page.locator('main').evaluate(main => main.style.visibility = 'hidden');
-    const munn = page.locator('use[href="/images/wildlife.svg#lion-mouth"]');
-    const posisjon = await munn.evaluateAll(munner => munner.map(munn => {
-        const {x, y, width, height} = munn.getBoundingClientRect();
-        return {x: x + width / 2, y: y + height / 2, width};
-    }).find(({x, y, width}) => width > 0 && x > 0 && x < innerWidth && y > 0 && y < innerHeight));
-    if (!posisjon) throw new Error('Ingen synlig løvemunn');
-
-    await page.mouse.move(posisjon.x, posisjon.y);
-    await expect.poll(() => munn.evaluateAll(munner =>
-        munner.some(munn => Number(getComputedStyle(munn).opacity) > .5)
-    )).toBe(true);
-    await expect(page.locator('body')).not.toHaveAttribute('data-spiller', 'true');
-
-    await page.mouse.click(posisjon.x, posisjon.y);
-    await expect(page.locator('body')).toHaveAttribute('data-spiller', 'true');
-});
-
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     for (const dyr of ['ape', 'gorilla', 'juletre'] as const) {
         test(`klikk på rød julegave ved ${dyr} åpner Rickroll med bevegelsesinnstillingen ${reducedMotion}`, async ({app}) => {

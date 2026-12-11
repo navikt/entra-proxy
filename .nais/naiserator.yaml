@@ -22,7 +22,7 @@ spec:
   image: {{image}}
   observability:
     logging:
-      destinations
+      destinations:
         - id: elastic
         - id: loki
     autoInstrumentation:

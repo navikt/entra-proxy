@@ -478,6 +478,33 @@ test('gruppeutforskeren laster enhetsforslag fra en statisk fil', async ({app}) 
     await expect(app.page.locator('#enheter-status')).toBeEmpty();
 });
 
+test('forslagsvelgeren tømmer bare det tilhørende feltet og lar brukeren velge på nytt', async ({app}) => {
+    await app.page.route('**/gruppenavn.json', route => route.fulfill({json: ['Basis']}));
+    await app.open('grupper');
+    const {page} = app;
+    const gruppe = page.locator('#gruppeNavn');
+    const enhet = page.locator('#tilgangsenhetId');
+    const gruppevelger = page.getByRole('combobox', {name: 'Vis alle gruppenavn'});
+    const enhetsvelger = page.getByRole('combobox', {name: 'Vis alle enheter'});
+    await gruppe.fill('forrige gruppe');
+    await enhet.fill('1234');
+    await gruppe.click();
+    await expect(gruppe).toHaveValue('forrige gruppe');
+
+    await gruppevelger.click();
+    await expect(gruppe).toHaveValue('');
+    await expect(enhet).toHaveValue('1234');
+    await gruppevelger.press('Escape');
+    await gruppevelger.selectOption({label: 'Basis'});
+
+    await enhetsvelger.click();
+    await expect(enhet).toHaveValue('');
+    await expect(gruppe).toHaveValue('Basis');
+    await enhetsvelger.press('Escape');
+    await enhetsvelger.selectOption('vy600u');
+    await expect(enhet).toHaveValue('vy600u');
+});
+
 test('enhetssøk tillater navn lengre enn seks tegn, men krever en ID ved innsending', async ({app}) => {
     await app.open('grupper');
     const input = app.page.locator('#tilgangsenhetId');
@@ -589,6 +616,12 @@ test('gruppeutforskeren legger til og fjerner sammenligningspaneler', async ({ap
     await expect(page.locator('#felles-resultat')).toBeHidden();
     const panel = page.locator('.sok-panel').nth(1);
     await expect(panel.locator('label')).toHaveAttribute('for', await panel.locator('input').getAttribute('id') ?? '');
+    const input = panel.locator('input');
+    const velger = panel.getByRole('combobox', {name: 'Vis alle gruppenavn'});
+    await input.fill('forrige gruppe');
+    await velger.press('Space');
+    await expect(input).toHaveValue('');
+    await velger.press('Escape');
     await submit(page, '#gruppe-form-2', 'Sammenligning');
     await expect(page.locator('#felles-resultat')).toBeVisible();
     await expect(page.locator('#sammenligning-detaljer')).toBeVisible();

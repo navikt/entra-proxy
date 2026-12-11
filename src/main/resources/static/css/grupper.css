@@ -36,6 +36,23 @@ h1 {
 .sok-felt {
     margin-top: 1rem;
 }
+.sok-inndata {
+    display: flex;
+}
+.sok-inndata input {
+    min-width: 0;
+    flex: 1;
+}
+.sok-inndata:has(.forslagsvelger:not([hidden])) input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+.forslagsvelger {
+    width: 2rem;
+    flex: none;
+    background-color: var(--flate);
+    color: var(--tekst-pa-flate);
+    cursor: pointer;
+}
 @media (min-width: 60rem) {
     .sok-panel.utforsket .hovedsok {
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);

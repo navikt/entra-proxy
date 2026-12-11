@@ -299,6 +299,24 @@ function sokestatus({gruppe, resultatnavn}: HentetGruppe, erNomSok: boolean): st
         : 'Ingen medlemmer funnet. Gruppen kan være tom eller ikke finnes.';
 }
 
+function oppdaterForslagsvelger(form: HTMLFormElement): void {
+    const input = hentElement('input[list]', HTMLInputElement, form);
+    const velger = hentElement('.forslagsvelger', HTMLSelectElement, form);
+    const alternativer = [...input.list?.options ?? []];
+    const tomtAlternativ = new Option('', '');
+    tomtAlternativ.disabled = true;
+    velger.replaceChildren(tomtAlternativ, ...alternativer.map(alternativ => {
+        const navn = alternativ.getAttribute('label');
+        return new Option(navn ? `${navn} (${alternativ.value})` : alternativ.value, alternativ.value);
+    }));
+    velger.selectedIndex = 0;
+    velger.hidden = alternativer.length === 0;
+}
+
+function oppdaterForslagsvelgere(datalist: HTMLDataListElement): void {
+    sok.querySelectorAll<HTMLFormElement>(`form:has(input[list="${datalist.id}"])`).forEach(oppdaterForslagsvelger);
+}
+
 function klargjorSok(panel: HTMLElement): void {
     let sisteSok = 0;
     nyttSokKnapp(panel).addEventListener('click', leggTilSammenligningspanel);
@@ -306,9 +324,33 @@ function klargjorSok(panel: HTMLElement): void {
 
     for (const form of panel.querySelectorAll('form')) {
         const input = hentElement('input', HTMLInputElement, form);
+        const velger = hentElement('.forslagsvelger', HTMLSelectElement, form);
         const knapp = hentElement('button[type="submit"]', HTMLButtonElement, form);
         const status = hentElement('.status', HTMLParagraphElement, form);
         const erNomSok = form.classList.contains('nom-form');
+
+        oppdaterForslagsvelger(form);
+        const nullstillInndata = () => {
+            input.value = '';
+            velger.selectedIndex = 0;
+        };
+        velger.addEventListener('pointerdown', event => {
+            if (event.isPrimary && event.button === 0) {
+                nullstillInndata();
+            }
+        });
+        velger.addEventListener('keydown', event => {
+            if (event.key === ' ' || event.key === 'Enter' || event.key === 'F4'
+                || (event.altKey && event.key === 'ArrowDown')) {
+                nullstillInndata();
+            }
+        });
+        velger.addEventListener('change', () => {
+            input.value = velger.value;
+        });
+        velger.addEventListener('blur', () => {
+            velger.selectedIndex = 0;
+        });
 
         form.addEventListener('submit', trygg(async event => {
             event.preventDefault();
@@ -371,6 +413,7 @@ async function hentGruppenavn(): Promise<void> {
             option.value = verdi;
             return option;
         }));
+        oppdaterForslagsvelgere(datalist);
     } catch (error) {
         settStatus(status, `Henting av gruppenavnforslag feilet: ${feilmelding(error)}`, true);
     }
@@ -395,6 +438,7 @@ async function hentEnheter(): Promise<void> {
             option.label = orgEnhet.navn;
             return option;
         }));
+        oppdaterForslagsvelgere(datalist);
     } catch (error) {
         settStatus(status, `Henting av enhetsforslag feilet: ${feilmelding(error)}`, true);
     }

@@ -10,8 +10,8 @@
 
     <springProfile name="dev">
         <logger name="org.springframework.security.oauth2.client" level="trace"/>
-        <logger name="ono.nav.sikkerhetstjenesten.entraproxy.felles" level="trace"/>
-        <logger name="org.zalando.logbook" level="trace"/>
+        <logger name="no.nav.sikkerhetstjenesten.entraproxy.felles" level="trace"/>
+        <logger name="org.zalando.logbook" level="info"/>
         <logger name="no.nav.sikkerhetstjenesten" level="trace"/>
     </springProfile>
 

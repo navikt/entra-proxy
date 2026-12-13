@@ -64,7 +64,7 @@ og kopiering blokkeres til dataene er hentet uten feil.
 
 - **Språk:** Kotlin 2.4, JDK 27
 - **Rammeverk:** Spring Boot 4.1
-- **Cache og sesjoner:** Valkey
+- **Cache og sesjoner:** Spring Data Valkey med GLIDE. Spring Session lagrer HTTP-sesjonene i den samme Valkey-instansen slik at de deles mellom replikaene.
 - **Frontend:** TypeScript, esbuild, Playwright
 - **Test:** Kotest, Playwright
 - **Plattform:** Nais (GCP)
@@ -93,6 +93,8 @@ Settes i `.nais/naiserator.yaml` og i `.nais/dev-gcp.json` / `.nais/prod-gcp.jso
 | `NOMGRAPH` | URL til NOM GraphQL |
 | `NAIS_CLUSTER_TYPE` | Klyngetype (dev/prod) |
 | `NAIS_CLUSTER_CACHE` | Valkey-instans |
+
+I GCP henter `spring.data.valkey` tilkoblingsverdiene direkte fra Nais for instansen valgt med `NAIS_CLUSTER_CACHE`.
 
 ## Cache
 

@@ -1,8 +1,4 @@
 spring:
-  data:
-    redis:
-      timeout: 2s
-      connect-timeout: 2s
   security:
     oauth2:
       client:
@@ -30,5 +26,4 @@ spring:
             scope:
               - openid
               - profile
-
 

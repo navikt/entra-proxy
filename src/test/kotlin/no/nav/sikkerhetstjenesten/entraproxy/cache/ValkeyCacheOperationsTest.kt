@@ -2,8 +2,13 @@ package no.nav.sikkerhetstjenesten.entraproxy.cache
 
 
 import com.ninjasquad.springmockk.MockkBean
-import com.redis.testcontainers.RedisContainer
-import com.redis.testcontainers.RedisContainer.DEFAULT_IMAGE_NAME
+import io.valkey.springframework.boot.autoconfigure.data.valkey.ValkeyAutoConfiguration
+import io.valkey.springframework.data.valkey.cache.ValkeyCacheConfiguration.defaultCacheConfig
+import io.valkey.springframework.data.valkey.cache.ValkeyCacheManager.builder
+import io.valkey.springframework.data.valkey.config.ValkeyListenerConfigurer
+import io.valkey.springframework.data.valkey.connection.ValkeyConnectionFactory
+import io.valkey.springframework.data.valkey.core.StringValkeyTemplate
+import io.valkey.springframework.data.valkey.serializer.ValkeyMessageConverters.Builder
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.nondeterministic.eventually
 import io.kotest.assertions.nondeterministic.eventuallyConfig
@@ -43,33 +48,34 @@ import no.nav.sikkerhetstjenesten.felles.cache.ValkeyEventListeningCacheOppfrisk
 import no.nav.sikkerhetstjenesten.felles.cache.getMany
 import no.nav.sikkerhetstjenesten.felles.cache.getOne
 import no.nav.sikkerhetstjenesten.felles.security.AuthContext
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration
-import org.springframework.boot.data.redis.test.autoconfigure.DataRedisTest
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration
 import org.springframework.boot.test.context.TestConfiguration
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection
 import org.springframework.context.annotation.Bean
-import org.springframework.data.redis.cache.RedisCacheConfiguration.defaultCacheConfig
-import org.springframework.data.redis.cache.RedisCacheManager.builder
-import org.springframework.data.redis.config.RedisListenerConfigurer
-import org.springframework.data.redis.connection.RedisConnectionFactory
-import org.springframework.data.redis.core.StringRedisTemplate
-import org.springframework.data.redis.serializer.RedisMessageConverters.Builder
+import org.springframework.context.annotation.Import
 import org.springframework.test.context.ContextConfiguration
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.context.TestPropertySource
+import org.testcontainers.containers.GenericContainer
 import java.net.URI
 import java.time.Duration.ofSeconds
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-@DataRedisTest
-@ContextConfiguration(classes = [ValkeyCacheTestConfig::class,ValkeyEventListeningCacheOppfrisker::class])
-@EnableAutoConfiguration
+@ContextConfiguration(classes = [ValkeyCacheTestConfig::class, ValkeyEventListeningCacheOppfrisker::class])
+@TestPropertySource(properties = [
+    "spring.data.valkey.timeout=2s",
+    "spring.data.valkey.valkey-glide.connection-timeout=2s",
+])
 class ValkeyCacheOperationsTest(
     private val cache: CacheOperations,
-    private val valkey: StringRedisTemplate) : BehaviorSpec() {
+    private val valkey: StringValkeyTemplate) : BehaviorSpec() {
 
-    @TestConfiguration
-    class ValkeyCacheTestConfig(private val cf: RedisConnectionFactory) : RedisListenerConfigurer{
+    @TestConfiguration(proxyBeanMethods = false)
+    @ImportAutoConfiguration(ValkeyAutoConfiguration::class)
+    @Import(ValkeyTemplateConfig::class)
+    class ValkeyCacheTestConfig(private val cf: ValkeyConnectionFactory) : ValkeyListenerConfigurer {
 
         override fun configureMessageConverters(builder: Builder) {
             builder.addCustomConverter(CacheNøkkelMessageConverter())
@@ -90,7 +96,7 @@ class ValkeyCacheOperationsTest(
                 .build()
 
         @Bean
-        fun valkeyCacheOperations(valkey: StringRedisTemplate) =
+        fun valkeyCacheOperations(valkey: StringValkeyTemplate) =
             ValkeyCacheOperations(valkey, *ALL_TEST_CACHES.toTypedArray())
     }
 
@@ -345,57 +351,57 @@ class ValkeyCacheOperationsTest(
             }
         }
 
-        Given("fortsatt drift med redusert funksjonalitet ved Redis-feil") {
-            When("getOne kalles mot utilgjengelig Redis") {
+        Given("fortsatt drift med redusert funksjonalitet ved Valkey-feil") {
+            When("getOne kalles mot utilgjengelig Valkey") {
                 Then("returnerer null i stedet for å kaste unntak") {
                     cache.putOne(GRUPPER_FOR_ANSATT_GRAPH_CACHE, I1, G1, ofSeconds(30))
                     cache.getOne<EntraGruppe>(GRUPPER_FOR_ANSATT_GRAPH_CACHE, I1) shouldBe G1
-                    redis.dockerClient.pauseContainerCmd(redis.containerId).exec()
+                    container.dockerClient.pauseContainerCmd(container.containerId).exec()
                     try {
                         cache.getOne<EntraGruppe>(GRUPPER_FOR_ANSATT_GRAPH_CACHE, I1).shouldBeNull()
                     } finally {
-                        redis.dockerClient.unpauseContainerCmd(redis.containerId).exec()
+                        container.dockerClient.unpauseContainerCmd(container.containerId).exec()
                     }
                 }
             }
-            When("getMany kalles mot utilgjengelig Redis") {
+            When("getMany kalles mot utilgjengelig Valkey") {
                 Then("returnerer et tomt resultat i stedet for å kaste unntak") {
                     cache.putMany(GRUPPER_FOR_ANSATT_GRAPH_CACHE, mapOf(I1 to A1, I2 to A2), ofSeconds(30))
-                    redis.dockerClient.pauseContainerCmd(redis.containerId).exec()
+                    container.dockerClient.pauseContainerCmd(container.containerId).exec()
                     try {
                         cache.getMany<EntraGruppe>(GRUPPER_FOR_ANSATT_GRAPH_CACHE, IDS).shouldBeEmpty()
                     } finally {
-                        redis.dockerClient.unpauseContainerCmd(redis.containerId).exec()
+                        container.dockerClient.unpauseContainerCmd(container.containerId).exec()
                     }
                 }
             }
-            When("putOne kalles mot utilgjengelig Redis") {
+            When("putOne kalles mot utilgjengelig Valkey") {
                 Then("kaster ikke unntak") {
-                    redis.dockerClient.pauseContainerCmd(redis.containerId).exec()
+                    container.dockerClient.pauseContainerCmd(container.containerId).exec()
                     try {
                         cache.putOne(GRUPPER_FOR_ANSATT_GRAPH_CACHE, I1, A1, ofSeconds(30))
                     } finally {
-                        redis.dockerClient.unpauseContainerCmd(redis.containerId).exec()
+                        container.dockerClient.unpauseContainerCmd(container.containerId).exec()
                     }
                 }
             }
-            When("putMany kalles mot utilgjengelig Redis") {
+            When("putMany kalles mot utilgjengelig Valkey") {
                 Then("kaster ikke unntak") {
-                    redis.dockerClient.pauseContainerCmd(redis.containerId).exec()
+                    container.dockerClient.pauseContainerCmd(container.containerId).exec()
                     try {
                         cache.putMany(GRUPPER_FOR_ANSATT_GRAPH_CACHE, mapOf(I1 to A1, I2 to A2), ofSeconds(30))
                     } finally {
-                        redis.dockerClient.unpauseContainerCmd(redis.containerId).exec()
+                        container.dockerClient.unpauseContainerCmd(container.containerId).exec()
                     }
                 }
             }
-            When("putMany feiler først mot utilgjengelig Redis og Redis blir tilgjengelig igjen") {
+            When("putMany feiler først mot utilgjengelig Valkey og Valkey blir tilgjengelig igjen") {
                 Then("tilkoblingen er fortsatt brukbar og neste putMany lagrer riktig") {
-                    redis.dockerClient.pauseContainerCmd(redis.containerId).exec()
+                    container.dockerClient.pauseContainerCmd(container.containerId).exec()
                     try {
                         cache.putMany(GRUPPER_FOR_ANSATT_GRAPH_CACHE, mapOf(I1 to G1), ofSeconds(30))
                     } finally {
-                        redis.dockerClient.unpauseContainerCmd(redis.containerId).exec()
+                        container.dockerClient.unpauseContainerCmd(container.containerId).exec()
                     }
                     cache.putMany(GRUPPER_FOR_ANSATT_GRAPH_CACHE, mapOf(I2 to G2), ofSeconds(30))
                     eventually(TIMEOUT) {
@@ -421,13 +427,13 @@ class ValkeyCacheOperationsTest(
                     }
                 }
 
-                When("putOne feiler mot utilgjengelig Redis for ${cacheConfig.fullName}") {
+                When("putOne feiler mot utilgjengelig Valkey for ${cacheConfig.fullName}") {
                     Then("registreres varighet med feilet-resultat") {
-                        redis.dockerClient.pauseContainerCmd(redis.containerId).exec()
+                        container.dockerClient.pauseContainerCmd(container.containerId).exec()
                         try {
                             cache.putOne(cacheConfig, I1, TEST_VALUE_1, ofSeconds(30))
                         } finally {
-                            redis.dockerClient.unpauseContainerCmd(redis.containerId).exec()
+                            container.dockerClient.unpauseContainerCmd(container.containerId).exec()
                         }
                     }
                 }
@@ -509,8 +515,20 @@ class ValkeyCacheOperationsTest(
     }
 
     private companion object {
-        @ServiceConnection
-        private val redis = RedisContainer(DEFAULT_IMAGE_NAME)
+        private val container by lazy {
+            GenericContainer("valkey/valkey:8.1-alpine")
+                .withExposedPorts(6379)
+                .withCommand("valkey-server", "--notify-keyspace-events", "Egx")
+                .apply { start() }
+        }
+
+        @DynamicPropertySource
+        @JvmStatic
+        fun valkeyProperties(registry: DynamicPropertyRegistry) {
+            registry.add("spring.data.valkey.host") { container.host }
+            registry.add("spring.data.valkey.port") { container.firstMappedPort }
+        }
+
         private const val DEFAULT_TTL_SECONDS = 12L
         private val A1 = AnsattId("E123456")
         private val I1 = A1.verdi

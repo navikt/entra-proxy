@@ -36,6 +36,6 @@ jobs:
     uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-nais-deploy.yml@31d9c7460c0760122e37b5976aceda104e61460e # 0.0.126
     with:
       team: sikkerhetstjenesten
-      clusters: '["prod-gcp"]'
+      clusters: '["dev-gcp"]'
       resource: .nais/naiserator.yaml
       image: ${{ needs.build.outputs.image }}

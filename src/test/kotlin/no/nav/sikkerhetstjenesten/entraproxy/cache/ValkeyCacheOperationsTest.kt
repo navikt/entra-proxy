@@ -39,6 +39,7 @@ import no.nav.sikkerhetstjenesten.entraproxy.graph.Tema
 import no.nav.sikkerhetstjenesten.entraproxy.graph.UtvidetAnsatt
 import no.nav.sikkerhetstjenesten.entraproxy.norg.NorgConfig
 import no.nav.sikkerhetstjenesten.entraproxy.norg.NorgConfig.Companion.NORG_CACHE
+import no.nav.sikkerhetstjenesten.entraproxy.testsupport.valkeyTestContainer
 import no.nav.sikkerhetstjenesten.felles.cache.CacheNøkkelConfig
 import no.nav.sikkerhetstjenesten.felles.cache.CacheNøkkelMessageConverter
 import no.nav.sikkerhetstjenesten.felles.cache.CacheOperations
@@ -56,7 +57,6 @@ import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
-import org.testcontainers.containers.GenericContainer
 import java.net.URI
 import java.time.Duration.ofSeconds
 import java.util.UUID
@@ -106,48 +106,15 @@ class ValkeyCacheOperationsTest(
     @MockkBean(relaxed = true)
     private lateinit var oppfrisker: CacheOppfrisker
 
-    private fun testValueFor(cacheConfig: CacheNøkkelConfig): Any = when (cacheConfig) {
-        GRUPPER_FOR_ANSATT_GRAPH_CACHE -> G1
-        UTVIDET_ANSATT_GRAPH_CACHE -> U1
-        ENHETER_GRAPH_CACHE -> setOf(E1)
-        TEMA_GRAPH_CACHE -> setOf(T1)
-        MEDLEMMER_CACHE -> setOf(M1)
-        OID_CACHE -> O1
-        NORG_CACHE -> "Norg 1"
-        else -> TEST_VALUE_1
-    }
-
-    private fun cacheEntriesFor(cacheConfig: CacheNøkkelConfig): Map<String, Any> = when (cacheConfig) {
-        GRUPPER_FOR_ANSATT_GRAPH_CACHE -> mapOf(I1 to G1, I2 to G2)
-        UTVIDET_ANSATT_GRAPH_CACHE -> mapOf(I1 to U1, I2 to U2)
-        ENHETER_GRAPH_CACHE -> mapOf(I1 to setOf(E1), I2 to setOf(E2))
-        TEMA_GRAPH_CACHE -> mapOf(I1 to setOf(T1), I2 to setOf(T2))
-        MEDLEMMER_CACHE -> mapOf(I1 to setOf(M1), I2 to setOf(M2))
-        OID_CACHE -> mapOf(I1 to O1, I2 to O2)
-        NORG_CACHE -> mapOf(I1 to "Norg 1", I2 to "Norg 2")
-        else -> mapOf(I1 to TEST_VALUE_1, I2 to TEST_VALUE_2)
-    }
-
-    private fun readMany(cacheConfig: CacheNøkkelConfig, ids: Set<String>) = when (cacheConfig) {
-        GRUPPER_FOR_ANSATT_GRAPH_CACHE -> cache.getMany<EntraGruppe>(cacheConfig, ids)
-        UTVIDET_ANSATT_GRAPH_CACHE -> cache.getMany<UtvidetAnsatt>(cacheConfig, ids)
-        ENHETER_GRAPH_CACHE -> cache.getMany<Set<Enhet>>(cacheConfig, ids)
-        TEMA_GRAPH_CACHE -> cache.getMany<Set<Tema>>(cacheConfig, ids)
-        MEDLEMMER_CACHE -> cache.getMany<Set<Ansatt>>(cacheConfig, ids)
-        OID_CACHE -> cache.getMany<UUID>(cacheConfig, ids)
-        NORG_CACHE -> cache.getMany<String>(cacheConfig, ids)
-        else -> cache.getMany<String>(cacheConfig, ids)
-    }
-
-    private fun assertReadOne(cacheConfig: CacheNøkkelConfig, key: String, expected: Any?) = when (cacheConfig) {
-        GRUPPER_FOR_ANSATT_GRAPH_CACHE -> cache.getOne<EntraGruppe>(cacheConfig, key) shouldBe (expected as? EntraGruppe)
-        UTVIDET_ANSATT_GRAPH_CACHE -> cache.getOne<UtvidetAnsatt>(cacheConfig, key) shouldBe (expected as? UtvidetAnsatt)
-        ENHETER_GRAPH_CACHE -> cache.getOne<Set<Enhet>>(cacheConfig, key) shouldBe (expected as? Set<Enhet>)
-        TEMA_GRAPH_CACHE -> cache.getOne<Set<Tema>>(cacheConfig, key) shouldBe (expected as? Set<Tema>)
-        MEDLEMMER_CACHE -> cache.getOne<Set<Ansatt>>(cacheConfig, key) shouldBe (expected as? Set<Ansatt>)
-        OID_CACHE -> cache.getOne<UUID>(cacheConfig, key) shouldBe (expected as? UUID)
-        NORG_CACHE -> cache.getOne<String>(cacheConfig, key) shouldBe expected as? String
-        else -> cache.getOne<String>(cacheConfig, key) shouldBe expected as? String
+    private class CacheFixture<T : Any>(
+        val config: CacheNøkkelConfig,
+        val entries: Map<String, T>,
+        val readOne: (CacheOperations, String) -> T?,
+        val readMany: (CacheOperations, Set<String>) -> Map<String, T?>,
+    ) {
+        fun assertPresent(cache: CacheOperations, key: String) {
+            readOne(cache, key) shouldBe entries.getValue(key)
+        }
     }
 
     init {
@@ -164,26 +131,24 @@ class ValkeyCacheOperationsTest(
             ALL_TEST_CACHE_KEYS.forEach { cacheConfig ->
                 When("verdier legges i cache med kort TTL for ${cacheConfig.fullName}") {
                     Then("returneres ved oppslag og fjernes etter TTL") {
-                        val values = cacheEntriesFor(cacheConfig)
-                        cache.putMany(cacheConfig, values, ofSeconds(1))
-                        val many = readMany(cacheConfig, IDS)
-                        many.keys shouldBe IDS
-                        many.values.toSet() shouldBe values.values.toSet()
+                        val fixture = CACHE_FIXTURES.getValue(cacheConfig)
+                        cache.putMany(cacheConfig, fixture.entries, ofSeconds(1))
+                        fixture.readMany(cache, IDS) shouldBe fixture.entries
                         eventually(TIMEOUT) {
-                            readMany(cacheConfig, IDS).shouldBeEmpty()
+                            fixture.readMany(cache, IDS).shouldBeEmpty()
                         }
                     }
                 }
                 When("kalles med tomt sett for ${cacheConfig.fullName}") {
                     Then("returnerer et tomt resultat") {
-                        readMany(cacheConfig, emptySet()).shouldBeEmpty()
+                        CACHE_FIXTURES.getValue(cacheConfig).readMany(cache, emptySet()).shouldBeEmpty()
                     }
                 }
                 When("putMany kalles uten innslag for ${cacheConfig.fullName}") {
                     Then("har kallet ingen sideeffekter") {
                         cache.putMany(cacheConfig, emptyMap(), ofSeconds(5))
                         cache.size(cacheConfig) shouldBe 0
-                        readMany(cacheConfig, IDS).shouldBeEmpty()
+                        CACHE_FIXTURES.getValue(cacheConfig).readMany(cache, IDS).shouldBeEmpty()
                     }
                 }
             }
@@ -193,7 +158,7 @@ class ValkeyCacheOperationsTest(
             ALL_TEST_CACHE_KEYS.forEach { cacheConfig ->
                 When("verdien lagres til ${cacheConfig.fullName}") {
                     Then("settes TTL fra CachableRestConfig") {
-                        val value = testValueFor(cacheConfig)
+                        val value = CACHE_FIXTURES.getValue(cacheConfig).entries.getValue(I1)
                         cache.putOne(cacheConfig, I1, value)
 
                         val ttl = valkey.getExpire(cacheConfig.tilNøkkel(I1))
@@ -205,21 +170,21 @@ class ValkeyCacheOperationsTest(
 
         Given("sletting av enkeltinnslag") {
             ALL_TEST_CACHE_KEYS.forEach { cacheConfig ->
+                val fixture = CACHE_FIXTURES.getValue(cacheConfig)
                 When("nøkkelen eksisterer i ${cacheConfig.fullName}") {
                     Then("returnerer true og verdien er fjernet") {
-                        val value = testValueFor(cacheConfig)
-                        cache.putOne(cacheConfig, I1, value, ofSeconds(2))
+                        cache.putOne(cacheConfig, I1, fixture.entries.getValue(I1), ofSeconds(2))
                         assertSoftly {
-                            assertReadOne(cacheConfig, I1, value)
+                            fixture.assertPresent(cache, I1)
                             cache.delete(cacheConfig, I1) shouldBe true
-                            assertReadOne(cacheConfig, I1, null)
+                            fixture.readOne(cache, I1).shouldBeNull()
                         }
                     }
                 }
                 When("nøkkelen ikke eksisterer i ${cacheConfig.fullName}") {
                     Then("returnerer false") {
                         assertSoftly {
-                            assertReadOne(cacheConfig, I1, null)
+                            fixture.readOne(cache, I1).shouldBeNull()
                             cache.delete(cacheConfig, I1) shouldBe false
                         }
                     }
@@ -314,16 +279,16 @@ class ValkeyCacheOperationsTest(
             When("clear kalles uten argumenter med verdier i alle cacher") {
                 Then("fjernes alle innslag fra alle konfigurerte cacher") {
                     ALL_TEST_CACHE_KEYS.forEach { cacheConfig ->
-                        val entries = cacheEntriesFor(cacheConfig)
-                        cache.putMany(cacheConfig, entries, ofSeconds(30))
-                        readMany(cacheConfig, IDS) shouldBe entries
+                        val fixture = CACHE_FIXTURES.getValue(cacheConfig)
+                        cache.putMany(cacheConfig, fixture.entries, ofSeconds(30))
+                        fixture.readMany(cache, IDS) shouldBe fixture.entries
                     }
 
                     cache.clear()
 
                     assertSoftly {
                         ALL_TEST_CACHE_KEYS.forEach { cacheConfig ->
-                            readMany(cacheConfig, IDS).shouldBeEmpty()
+                            CACHE_FIXTURES.getValue(cacheConfig).readMany(cache, IDS).shouldBeEmpty()
                         }
                         cache.sizes() shouldBe ALL_TEST_CACHE_KEYS.associate { it.fullName to 0L }
                     }
@@ -480,7 +445,8 @@ class ValkeyCacheOperationsTest(
             }
             When("cache inneholder verdier") {
                 Then("returnerer antall innslag fra valkey") {
-                    cache.putMany(GRUPPER_FOR_ANSATT_GRAPH_CACHE, mapOf(I1 to TEST_VALUE_1, I2 to TEST_VALUE_2), ofSeconds(5))
+                    cache.putMany(GRUPPER_FOR_ANSATT_GRAPH_CACHE,
+                        mapOf(I1 to TEST_VALUE_1, I2 to TEST_VALUE_2), ofSeconds(5))
                     cache.sizes() shouldBe ALL_TEST_CACHE_KEYS.associate { cache ->
                         if (cache == GRUPPER_FOR_ANSATT_GRAPH_CACHE) cache.fullName to 2L else cache.fullName to 0L
                     }
@@ -516,10 +482,7 @@ class ValkeyCacheOperationsTest(
 
     private companion object {
         private val container by lazy {
-            GenericContainer("valkey/valkey:8.1-alpine")
-                .withExposedPorts(6379)
-                .withCommand("valkey-server", "--notify-keyspace-events", "Egx")
-                .apply { start() }
+            valkeyTestContainer().apply { start() }
         }
 
         @DynamicPropertySource
@@ -556,6 +519,24 @@ class ValkeyCacheOperationsTest(
             MedlemmerConfig(ofSeconds(DEFAULT_TTL_SECONDS)),
         )
         private val ALL_TEST_CACHE_KEYS = ALL_TEST_CACHES.flatMap { it.caches }.toSet()
+
+        private val CACHE_FIXTURES = listOf(
+            fixture(GRUPPER_FOR_ANSATT_GRAPH_CACHE, G1, G2),
+            fixture(UTVIDET_ANSATT_GRAPH_CACHE, U1, U2),
+            fixture(ENHETER_GRAPH_CACHE, setOf(E1), setOf(E2)),
+            fixture(TEMA_GRAPH_CACHE, setOf(T1), setOf(T2)),
+            fixture(MEDLEMMER_CACHE, setOf(M1), setOf(M2)),
+            fixture(OID_CACHE, O1, O2),
+            fixture(NORG_CACHE, "Norg 1", "Norg 2"),
+        ).associateBy { it.config }
+
+        private inline fun <reified T : Any> fixture(config: CacheNøkkelConfig, first: T, second: T) =
+            CacheFixture(
+                config,
+                mapOf(I1 to first, I2 to second),
+                { cache, key -> cache.getOne<T>(config, key) },
+                { cache, ids -> cache.getMany<T>(config, ids) },
+            )
 
         private val IDS = setOf(I1, I2)
         private val TIMEOUT = eventuallyConfig {

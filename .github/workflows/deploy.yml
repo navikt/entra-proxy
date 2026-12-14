@@ -49,7 +49,7 @@ jobs:
     permissions:
       contents: read
       id-token: write  # nais/deploy/actions/deploy (OIDC mot Nais)
-    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-nais-deploy.yml@a9aabf3db627421c785747fe1185bc63efe994ef # 1.0.0
+    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-nais-deploy.yml@6e1146fc81c723e93cb9d176323d00b8f9f69f70 # 1.0.1
     with:
       team: sikkerhetstjenesten
       clusters: '["dev-gcp","prod-gcp"]'

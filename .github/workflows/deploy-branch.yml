@@ -1,10 +1,10 @@
-name: Build and deploy branch to prod
+name: Build and deploy branch to dev
 on:
   workflow_dispatch:
 
-# Én manuell prod-deploy om gangen per ref — kanseller pågående når ny kjøring startes.
+# Én manuell dev-deploy om gangen per ref — kanseller pågående når ny kjøring startes.
 concurrency:
-  group: deploy-prod-${{ github.ref }}
+  group: deploy-dev-${{ github.ref }}
   cancel-in-progress: true
 
 # Deny-by-default på workflow-nivå; jobs åpner kun det de trenger.

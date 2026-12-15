@@ -1,20 +1,24 @@
 package no.nav.sikkerhetstjenesten.entraproxy.security
 
-import io.valkey.springframework.data.valkey.connection.ReturnType
+import io.valkey.springframework.data.valkey.connection.ReturnType.INTEGER
 import io.valkey.springframework.data.valkey.connection.ValkeyConnectionFactory
 import io.valkey.springframework.data.valkey.core.ValkeyCallback
 import io.valkey.springframework.data.valkey.core.ValkeyTemplate
 import io.valkey.springframework.data.valkey.serializer.JdkSerializationValkeySerializer
 import io.valkey.springframework.data.valkey.serializer.ValkeySerializer
+import no.nav.sikkerhetstjenesten.entraproxy.security.ValkeySessionRepository.ValkeySession
 import org.springframework.core.io.ClassPathResource
 import org.springframework.session.MapSession
 import org.springframework.session.Session
 import org.springframework.session.SessionRepository
+import java.lang.Math.toIntExact
 import java.time.Duration
+import java.time.Duration.ofSeconds
 import java.time.Instant
+import java.time.Instant.ofEpochMilli
 
 class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
-    SessionRepository<ValkeySessionRepository.ValkeySession> {
+    SessionRepository<ValkeySession> {
 
     private val serializer = JdkSerializationValkeySerializer(javaClass.classLoader)
     private val valkey = ValkeyTemplate<String, Any>().apply {
@@ -25,17 +29,17 @@ class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
         afterPropertiesSet()
     }
 
-    override fun createSession() = ValkeySession(MapSession(), persistedId = null)
+    override fun createSession() = ValkeySession(MapSession(), null)
 
     override fun findById(id: String): ValkeySession? {
         val fields = valkey.opsForHash<String, Any>().entries(key(id))
         if (fields.isEmpty()) return null
 
         val session = MapSession(id).apply {
-            setCreationTime(Instant.ofEpochMilli(fields.getValue(CREATED) as Long))
-            lastAccessedTime = Instant.ofEpochMilli(fields.getValue(ACCESSED) as Long)
-            maxInactiveInterval = Duration.ofSeconds((fields.getValue(INTERVAL) as Int).toLong())
-            fields.forEach { (field, value) ->
+            creationTime = ofEpochMilli(fields.getValue(CREATED) as Long)
+            lastAccessedTime = ofEpochMilli(fields.getValue(ACCESSED) as Long)
+            maxInactiveInterval = ofSeconds((fields.getValue(INTERVAL) as Int).toLong())
+            fields.forEach { [field, value] ->
                 if (field.startsWith(ATTRIBUTE_PREFIX)) setAttribute(field.removePrefix(ATTRIBUTE_PREFIX), value)
             }
         }
@@ -49,7 +53,16 @@ class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
         } else {
             session.lastAccessedTime.plusSeconds(session.maxInactiveInterval.seconds).toEpochMilli().toString()
         }
-        val fields = session.changes
+        val fields = if (previousId == null) {
+            buildMap {
+                put(CREATED, session.creationTime.toEpochMilli())
+                put(ACCESSED, session.lastAccessedTime.toEpochMilli())
+                put(INTERVAL, session.maxInactiveInterval.seconds.toInt())
+                putAll(session.changes)
+            }
+        } else {
+            session.changes
+        }
         val updates = fields.filterValues { it != null }
         val args = buildList {
             add(key(session.id).encodeToByteArray())
@@ -57,7 +70,7 @@ class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
             add(if (previousId == null) "new".encodeToByteArray() else "existing".encodeToByteArray())
             add(expiresAt.encodeToByteArray())
             add(updates.size.toString().encodeToByteArray())
-            updates.forEach { (field, value) ->
+            updates.forEach { [field, value] ->
                 add(field.encodeToByteArray())
                 add(requireNotNull(serializer.serialize(value)))
             }
@@ -65,11 +78,11 @@ class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
         }
         val keyCount = if (previousId != null && previousId != session.id) 2 else 1
         val saved = valkey.execute(ValkeyCallback<Long> { connection ->
-            connection.scriptingCommands().eval(SAVE_SCRIPT, ReturnType.INTEGER, keyCount, *args.toTypedArray())
+            connection.scriptingCommands().eval(SAVE_SCRIPT, INTEGER, keyCount, *args.toTypedArray())
         })
         check(saved == 1L) { "Session no longer exists or the new session ID is already in use" }
         session.persistedId = session.id
-        fields.clear()
+        session.changes.clear()
     }
 
     override fun deleteById(id: String) {
@@ -80,13 +93,7 @@ class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
         private val session: MapSession,
         internal var persistedId: String?,
     ) : Session by session {
-        internal val changes = mutableMapOf<String, Any?>().apply {
-            if (persistedId == null) {
-                put(CREATED, session.creationTime.toEpochMilli())
-                put(ACCESSED, session.lastAccessedTime.toEpochMilli())
-                put(INTERVAL, session.maxInactiveInterval.seconds.toInt())
-            }
-        }
+        internal val changes = mutableMapOf<String, Any?>()
 
         override fun setLastAccessedTime(lastAccessedTime: Instant) {
             session.lastAccessedTime = lastAccessedTime
@@ -94,8 +101,8 @@ class ValkeySessionRepository(connectionFactory: ValkeyConnectionFactory) :
         }
 
         override fun setMaxInactiveInterval(interval: Duration) {
-            val seconds = Math.toIntExact(interval.seconds)
-            session.maxInactiveInterval = Duration.ofSeconds(seconds.toLong())
+            val seconds = toIntExact(interval.seconds)
+            session.maxInactiveInterval = ofSeconds(seconds.toLong())
             changes[INTERVAL] = seconds
         }
 

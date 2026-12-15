@@ -23,7 +23,7 @@ jobs:
       checks: write    # publisere test-resultater til Checks API
       contents: read   # checkout kode
       id-token: write  # nais/docker-build-push (OIDC mot GAR)
-    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-gradle-build.yml@a9aabf3db627421c785747fe1185bc63efe994ef # 1.0.0
+    uses: navikt/sikkerhetstjenesten-lib/.github/workflows/reusable-gradle-build.yml@6e1146fc81c723e93cb9d176323d00b8f9f69f70 # 1.0.1
     with:
       team: sikkerhetstjenesten
       gradle-tasks: detekt test frontendLint frontendTest jacocoTestReport cyclonedxBom bootJar

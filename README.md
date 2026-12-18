@@ -1,4 +1,5 @@
 # Entra-proxy
+
 Spring Boot-tjeneste som gir Nav-applikasjoner tilgang til ansattdata fra Entra ID, NORG og NOM.
 
 Tjenesten henter ut:
@@ -64,7 +65,7 @@ og kopiering blokkeres til dataene er hentet uten feil.
 
 - **Språk:** Kotlin 2.4, JDK 27
 - **Rammeverk:** Spring Boot 4.1
-- **Cache og sesjoner:** Valkey
+- **Cache og sesjoner:** Spring Data Valkey med GLIDE. Spring Session lagrer HTTP-sesjonene i den samme Valkey-instansen slik at de deles mellom replikaene.
 - **Frontend:** TypeScript, esbuild, Playwright
 - **Test:** Kotest, Playwright
 - **Plattform:** Nais (GCP)
@@ -93,6 +94,11 @@ Settes i `.nais/naiserator.yaml` og i `.nais/dev-gcp.json` / `.nais/prod-gcp.jso
 | `NOMGRAPH` | URL til NOM GraphQL |
 | `NAIS_CLUSTER_TYPE` | Klyngetype (dev/prod) |
 | `NAIS_CLUSTER_CACHE` | Valkey-instans |
+
+I GCP henter `spring.data.valkey` tilkoblingsverdiene direkte fra Nais for instansen valgt med `NAIS_CLUSTER_CACHE`.
+
+Utgående kall til Microsoft Graph logges på `INFO` med HTTP-metode, responsstatus og varighet i millisekunder.
+Transportfeil logges med HTTP-metode og varighet. Timingloggen inneholder ikke URL eller forespørselsinnhold.
 
 ## Cache
 

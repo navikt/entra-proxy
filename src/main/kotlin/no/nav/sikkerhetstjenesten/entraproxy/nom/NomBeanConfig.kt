@@ -1,5 +1,6 @@
 package no.nav.sikkerhetstjenesten.entraproxy.nom
 
+import no.nav.sikkerhetstjenesten.entraproxy.felles.RequestTimingInterceptor
 import no.nav.sikkerhetstjenesten.entraproxy.nom.NomGraphQLConfig.Companion.NOMGRAPH
 import no.nav.sikkerhetstjenesten.felles.NoCoverageAnalysis
 import no.nav.sikkerhetstjenesten.felles.graphql.GraphQLLoggingInterceptor
@@ -45,6 +46,7 @@ class NomBeanConfig {
                     setClientRegistrationIdResolver { NOMGRAPH }
                     setAuthorizationFailureHandler(failureHandler)
                 })
+                it.add(RequestTimingInterceptor("NOM"))
             }
             .build()
 

@@ -17,11 +17,11 @@ internal class RequestTimingInterceptor(private val backend: String) : ClientHtt
         return runCatching {
             exec.execute(req, body)
         }.onSuccess {
-            log.info("{}-kall {} mot {} svarte med {} etter {}ms",
+            log.info("{}-kall {} metode {} svarte med {} etter {}ms",
                 backend, req.uri,req.method, it.statusCode.value(), start.elapsedNow().inWholeMilliseconds)
         }.onFailure {
             if (it is IOException) {
-                log.info("{}-kall {} mot {} feilet etter {}ms",
+                log.info("{}-kall {} metode {} feilet etter {}ms",
                     backend, req.uri,req.method, start.elapsedNow().inWholeMilliseconds)
             }
         }.getOrThrow()

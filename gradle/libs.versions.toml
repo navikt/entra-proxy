@@ -1,7 +1,7 @@
 [versions]
 boot-conditionals = "6.1.1"
 cyclonedx = "3.6.1"
-detekt = "2.0.0-alpha.7"
+detekt = "2.0.0-alpha.8"
 git-properties = "4.0.2"
 jackson-annotations = "2.23"
 kotest = "6.2.7"

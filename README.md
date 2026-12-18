@@ -97,6 +97,9 @@ Settes i `.nais/naiserator.yaml` og i `.nais/dev-gcp.json` / `.nais/prod-gcp.jso
 
 I GCP henter `spring.data.valkey` tilkoblingsverdiene direkte fra Nais for instansen valgt med `NAIS_CLUSTER_CACHE`.
 
+Utgående kall til Microsoft Graph logges på `INFO` med HTTP-metode, responsstatus og varighet i millisekunder.
+Transportfeil logges med HTTP-metode og varighet. Timingloggen inneholder ikke URL eller forespørselsinnhold.
+
 ## Cache
 
 Graph-integrasjonen er delt i `graph.client`, `graph.config`, `graph.exceptions`,

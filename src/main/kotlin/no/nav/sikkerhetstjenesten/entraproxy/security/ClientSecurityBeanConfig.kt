@@ -2,6 +2,7 @@ package no.nav.sikkerhetstjenesten.entraproxy.security
 
 import io.micrometer.observation.ObservationRegistry
 import no.nav.sikkerhetstjenesten.entraproxy.graph.client.EntraGraphClient.Companion.GRAPH
+import no.nav.sikkerhetstjenesten.entraproxy.graph.client.RequestTimingInterceptor
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -49,6 +50,7 @@ class ClientSecurityBeanConfig(private val logbookInterceptor: ObjectProvider<Lo
                     interceptors.configure(it)
                     if (group.name() == GRAPH) {
                         it.add(RestHeaderAddingRequestInterceptor(HEADER_CONSISTENCY_LEVEL))
+                        it.add(RequestTimingInterceptor)
                     }
                     builder.requestInterceptors { interceptors ->
                         logbookInterceptor.ifAvailable { interceptor ->

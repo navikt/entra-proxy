@@ -25,9 +25,6 @@ val jvmTargetVersion = javaVersion.asInt()
 
 group = "no.nav.sikkerhetstjenesten.entraproxy"
 version = "1.0.1"
-extra["graphql-java.version"] = "26.2"
-extra["jackson-2-bom.version"] = "2.22.4"
-extra["logback.version"] = "1.6.7"
 
 repositories {
     mavenCentral()

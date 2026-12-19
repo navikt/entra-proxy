@@ -18,11 +18,11 @@ internal class RequestTimingInterceptor(private val backend: String) : ClientHtt
             exec.execute(req, body)
         }.onSuccess {
             log.info("{}-kall {} metode {} svarte med {} etter {}ms",
-                backend, req.uri,req.method, it.statusCode.value(), start.elapsedNow().inWholeMilliseconds)
+                backend, req.uri.rawPath, req.method, it.statusCode.value(), start.elapsedNow().inWholeMilliseconds)
         }.onFailure {
             if (it is IOException) {
                 log.info("{}-kall {} metode {} feilet etter {}ms",
-                    backend, req.uri,req.method, start.elapsedNow().inWholeMilliseconds)
+                    backend, req.uri.rawPath, req.method, start.elapsedNow().inWholeMilliseconds)
             }
         }.getOrThrow()
     }

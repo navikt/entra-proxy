@@ -10,9 +10,8 @@
 
     <springProfile name="dev">
         <logger name="org.springframework.security.oauth2.client" level="trace"/>
-        <logger name="ono.nav.sikkerhetstjenesten.entraproxy.felles" level="trace"/>
-        <logger name="org.zalando.logbook" level="trace"/>
-        <logger name="io.lettuce.core.protocol.ReconnectionHandler" level="warn"/>
+        <logger name="no.nav.sikkerhetstjenesten.entraproxy.felles" level="trace"/>
+        <logger name="org.zalando.logbook" level="info"/>
         <logger name="no.nav.sikkerhetstjenesten" level="trace"/>
     </springProfile>
 
@@ -42,6 +41,4 @@
     <root level="info">
         <appender-ref ref="otel"/>
     </root>
-    <logger name="io.lettuce.core.protocol.ReconnectionHandler" level="warn"/>
-    <logger name="io.lettuce.core.protocol.ConnectionWatchdog" level="warn"/>
 </configuration>

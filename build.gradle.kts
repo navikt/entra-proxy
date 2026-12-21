@@ -25,9 +25,6 @@ val jvmTargetVersion = javaVersion.asInt()
 
 group = "no.nav.sikkerhetstjenesten.entraproxy"
 version = "1.0.1"
-extra["graphql-java.version"] = "26.2"
-extra["jackson-2-bom.version"] = "2.22.4"
-extra["logback.version"] = "1.6.7"
 
 repositories {
     mavenCentral()
@@ -65,27 +62,28 @@ dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.logbook.spring.boot.starter)
     implementation(libs.logstash.logback.encoder)
-    implementation(libs.sikkerhetstjenesten.lib)
+    implementation(libs.sikkerhetstjenesten.lib.valkey)
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.cache)
-    implementation(libs.spring.boot.starter.data.redis)
     implementation(libs.spring.boot.starter.graphql)
     implementation(libs.spring.boot.starter.jetty)
     implementation(libs.spring.boot.starter.oauth2.client)
     implementation(libs.spring.boot.starter.oauth2.resource.server)
     implementation(libs.spring.boot.starter.restclient)
     implementation(libs.spring.boot.starter.webmvc)
-    implementation(libs.spring.session.data.redis)
+    implementation(libs.spring.session.core)
     implementation(libs.springdoc.openapi.webmvc.ui)
+    implementation(libs.valkey.glide) {
+        because("Spring Data Valkey 2.0.1 uses the GLIDE 2.5 batch API")
+    }
 
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.bundles.spring.boot.test)
-    testImplementation(libs.bundles.testcontainers)
     testImplementation(libs.caffeine)
     testImplementation(libs.mock.oauth2.server)
-    testImplementation(libs.spring.boot.starter.data.redis.test)
     testImplementation(libs.spring.security.test)
     testImplementation(libs.springmockk)
+    testImplementation(libs.testcontainers)
 }
 
 java {
@@ -180,12 +178,13 @@ tasks.withType<Test>().configureEach {
 
 tasks.register<Test>("unitTest") {
     group = "verification"
-    description = "Runs the unit test suite in parallel; skips the Redis/Testcontainers cache tests"
+    description = "Runs the unit test suite in parallel; skips the Valkey integration tests"
     testClassesDirs = sourceSets.test.get().output.classesDirs
     classpath = sourceSets.test.get().runtimeClasspath
     maxParallelForks = 2
     include("**/*Test.class")
     exclude("**/ValkeyCacheOperationsTest.class")
+    exclude("**/ValkeySessionRepositoryTest.class")
 }
 
 tasks.named<JacocoReport>("jacocoTestReport") {

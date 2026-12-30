@@ -1,5 +1,5 @@
 [versions]
-boot-conditionals = "6.1.1"
+boot-conditionals = "6.1.5"
 cyclonedx = "3.6.1"
 detekt = "2.0.0-alpha.8"
 git-properties = "4.0.2"
@@ -14,7 +14,7 @@ opentelemetry = "2.33.1"
 sikkerhetstjenesten-lib = "1.0.2"
 spring-boot = "4.2.1"
 spring-dependency-management = "1.1.7"
-springdoc = "3.3.0"
+springdoc = "3.3.1"
 springmockk = "5.0.1"
 testcontainers-redis = "3.0.1"
 
